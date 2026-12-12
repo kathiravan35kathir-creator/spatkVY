@@ -104,6 +104,8 @@ def _message_preview(template):
         "report_ready": {"name": "R. Priya", "sample_code": "SVY-2612-0003", "test": "X-ray diffraction (XRD)", "url": "https://portal.example/"},
         "document_share": {"name": "R. Priya", "doc_title": "Tax invoice", "number": "SVY/26-27/0042", "amount": "6,136.00",
                            "url": "https://portal.example/d/xyz789", "expires": "25 Dec 2026"},
+        "payment_reminder": {"name": "R. Priya", "number": "SVY/26-27/0042", "amount": "6,136.00", "due_date": "05/12/2026", "days": 7,
+                             "url": "https://rzp.io/i/example"},
     }[key]
     message = render(key, samples, template)
     return render_to_string("core/message_preview.html", {"m": message})

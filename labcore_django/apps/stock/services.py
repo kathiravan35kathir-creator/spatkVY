@@ -132,7 +132,7 @@ def post_lines(lines, *, kind, direction, date, source_type, source_id, referenc
 def reverse_source(source_type, source_id, *, user=None, date=None, note="Cancelled"):
     date = date or timezone.localdate()
     out = []
-    for m in Movement.objects.select_for_update().filter(source_type=source_type, source_id=source_id, reverses__isnull=True,
+    for m in Movement.objects.select_for_update(of=("self",)).filter(source_type=source_type, source_id=source_id, reverses__isnull=True,
                                                          reversed_by__isnull=True):
         out.append(_write(m.item, m.godown, -m.qty, kind=K.REVERSAL, date=date, rate=m.rate, batch=m.batch, source_type=source_type,
                           source_id=source_id, reference=m.reference, note=note, user=user, reverses=m))

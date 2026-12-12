@@ -33,7 +33,7 @@ def index(request):
     fy_start = FinancialYear.bounds(today)[0]
     return render(request, "tools/index.html", _ctx(
         page_title="Automation and data", overdue=overdue, recurring=RecurringInvoice.objects.filter(is_deleted=False).select_related("customer", "last_document"),
-        kinds=dataio.KINDS, today=today, fy_start=fy_start, gap=services.REMINDER_GAP_DAYS))
+        kinds=list(dataio.KINDS.items()), today=today, fy_start=fy_start, gap=services.REMINDER_GAP_DAYS))
 
 
 @require_POST

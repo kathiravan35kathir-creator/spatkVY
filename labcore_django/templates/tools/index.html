@@ -16,7 +16,7 @@
 
 <section class="detail-grid section-gap">
 <article class="card detail-card"><h2>Import from Excel</h2><p class="hint">Download the template, fill it, upload. You see every row before anything is saved. Rows that match an existing party (same phone or GSTIN) or item (same SKU or name) are skipped, never overwritten.</p>
-<ul class="plain-list">{% for key, spec in kinds.items %}<li><a class="text-link" href="{% url 'tools:import' key %}">Import {{ spec.label|lower }}</a> · <a href="{% url 'tools:import_template' key %}">template</a></li>{% endfor %}</ul></article>
+<ul class="plain-list">{% for key, spec in kinds %}<li><a class="text-link" href="{% url 'tools:import' key %}">Import {{ spec.label|lower }}</a> · <a href="{% url 'tools:import_template' key %}">template</a></li>{% endfor %}</ul></article>
 {% if perms.billing.view_reports %}<article class="card detail-card"><h2>Export to Tally</h2><p class="hint">All vouchers (sales, receipts, purchases, payments, expenses, transfers) with their ledgers, as a Tally Prime / ERP 9 import file. In Tally: Import → Masters and Vouchers.</p>
 <form method="get" action="{% url 'tools:tally' %}" class="inline-form"><label>From <input type="date" name="from" value="{{ fy_start|date:'Y-m-d' }}"></label><label>To <input type="date" name="to" value="{{ today|date:'Y-m-d' }}"></label><button class="button button--primary" type="submit">Download Tally XML</button></form></article>{% endif %}
 </section>{% endblock %}
