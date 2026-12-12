@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-heading"><div><span class="eyebrow">MODULE FOUNDATION</span><h1>{{ module_name }}</h1><p>{{ module_description }}</p></div></section>
+<section class="empty-state card"><div class="empty-state__icon" aria-hidden="true">◇</div><h2>{{ module_name }} is ready for implementation</h2><p>This module will be implemented in a later step.</p><a class="button button--secondary" href="{% url 'core:dashboard' %}">Return to dashboard</a></section>
+{% endblock %}

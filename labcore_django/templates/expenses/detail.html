@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading page-heading--actions"><div><span class="eyebrow">{{ entry.get_kind_display|upper }}</span>
+<h1>{{ entry.number }} <span class="badge {% if entry.status == 'cancelled' %}doc-status-cancelled{% else %}doc-status-paid{% endif %}">{{ entry.get_status_display }}</span></h1>
+<p>{{ entry.category.name }} · {{ entry.date|date:"d/m/Y" }}{% if entry.payee_name %} · {{ entry.payee_name }}{% endif %}</p></div>
+<div class="page-actions"><a class="button button--secondary" href="{% url 'expenses:list' slug %}">All {% if slug == "income" %}other income{% else %}expenses{% endif %}</a>{% if perms.expenses.add_expense %}<a class="button button--primary" href="{% url 'expenses:new' slug %}">+ Another</a>{% endif %}</div></section>
+{% if entry.status == "cancelled" %}<div class="alert alert--error">Cancelled {{ entry.cancelled_at|date:"d M Y H:i" }}: {{ entry.cancel_reason }}. The number is kept and the accounting entries were reversed.</div>{% endif %}
+<section class="detail-grid">
+<article class="card detail-card"><h2>Amount</h2><dl>
+{% if entry.tax %}<div><dt>Value</dt><dd class="money">₹{{ entry.taxable|floatformat:2 }}</dd></div>
+{% if entry.is_interstate %}<div><dt>IGST {{ entry.gst_rate|floatformat:"-2" }}%</dt><dd class="money">₹{{ entry.igst|floatformat:2 }}</dd></div>{% else %}<div><dt>CGST / SGST ({{ entry.gst_rate|floatformat:"-2" }}%)</dt><dd class="money">₹{{ entry.cgst|floatformat:2 }} / ₹{{ entry.sgst|floatformat:2 }}</dd></div>{% endif %}
+<div><dt>Input tax credit</dt><dd>{% if entry.itc_eligible %}Claimed: ₹{{ entry.itc|floatformat:2 }}{% else %}Not claimed{% endif %}</dd></div>{% endif %}
+<div><dt>Total</dt><dd class="money money-lg">₹{{ entry.total|floatformat:2 }}</dd></div>
+</dl></article>
+<article class="card detail-card"><h2>Details</h2><dl>
+<div><dt>{% if entry.kind == "expense" %}Paid from{% else %}Received into{% endif %}</dt><dd>{{ entry.account.name }} · {{ entry.get_mode_display }}{% if entry.reference %} · {{ entry.reference }}{% endif %}</dd></div>
+{% if entry.party %}<div><dt>Party</dt><dd><a class="text-link" href="{% url 'parties:detail' entry.party_id %}">{{ entry.party.party_name }}</a></dd></div>{% endif %}
+{% if entry.supplier_gstin %}<div><dt>Supplier GSTIN</dt><dd>{{ entry.supplier_gstin }}</dd></div>{% endif %}
+{% if entry.bill_no %}<div><dt>Bill no.</dt><dd>{{ entry.bill_no }}</dd></div>{% endif %}
+{% if entry.description %}<div><dt>Description</dt><dd>{{ entry.description }}</dd></div>{% endif %}
+{% if entry.notes %}<div><dt>Notes</dt><dd>{{ entry.notes }}</dd></div>{% endif %}
+<div><dt>Recorded by</dt><dd>{{ entry.created_by|default:"—" }} · {{ entry.created_at|date:"d M Y H:i" }}</dd></div>
+</dl></article>
+{% if entries %}<article class="card detail-card"><h2>In the books</h2><table class="sum-table">{% for e in entries %}<tr><td>{{ e.account.name }}</td><td class="money">{% if e.debit %}Dr ₹{{ e.debit|floatformat:2 }}{% else %}Cr ₹{{ e.credit|floatformat:2 }}{% endif %}</td></tr>{% endfor %}</table></article>{% endif %}
+</section>
+{% if entry.status == "posted" and perms.expenses.cancel_expense %}
+<section class="card data-card section-gap"><div class="card-body"><form method="post" action="{% url 'expenses:cancel' entry.pk %}" class="inline-form" data-confirm="Cancel {{ entry.number }}? The number is kept and the accounting entries are reversed.">{% csrf_token %}<b>Cancel this entry</b> <input type="text" name="reason" required maxlength="200" placeholder="Reason (required)"><button class="button button--danger" type="submit">Cancel</button></form></div></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">BILLING · BOOKS</span><h1>Books and accounts</h1><p>Financial years (April–March), period locks and bank accounts. Entries dated on or before a lock date cannot be posted or cancelled.</p></div></section>
+<section class="card data-card"><div class="card-header"><h2>Financial years</h2></div><div class="responsive-table"><table><thead><tr><th>Year</th><th>From</th><th>To</th><th>Locked up to</th><th></th></tr></thead><tbody>
+{% for fy in years %}<tr><td><b>{{ fy.code }}</b></td><td>{{ fy.start_date|date:"d/m/Y" }}</td><td>{{ fy.end_date|date:"d/m/Y" }}</td><td>{% if fy.locked_until %}{{ fy.locked_until|date:"d/m/Y" }} <small>by {{ fy.locked_by|default:"—" }}</small>{% else %}Open{% endif %}</td>
+<td>{% if perms.ledger.lock_period %}<form method="post" class="inline-form" data-confirm="Change the lock date for {{ fy.code }}?">{% csrf_token %}<input type="hidden" name="form" value="lock"><input type="hidden" name="fy" value="{{ fy.pk }}"><input type="date" name="locked_until" value="{{ fy.locked_until|date:'Y-m-d' }}" min="{{ fy.start_date|date:'Y-m-d' }}" max="{{ fy.end_date|date:'Y-m-d' }}" aria-label="Lock date for {{ fy.code }}"><button class="button button--secondary" type="submit">Save lock</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div><p class="hint card-body">Clear the date and save to unlock. Every change is in the audit log.</p></section>
+<section class="detail-grid section-gap">
+<article class="card data-card"><div class="card-header"><h2>Accounts</h2></div><div class="responsive-table"><table><thead><tr><th>Code</th><th>Account</th><th>Group</th><th class="money">Balance (Dr +)</th></tr></thead><tbody>
+{% for a, bal in accounts %}<tr><td>{{ a.code }}</td><td>{{ a.name }}{% if a.account_number %}<small>{{ a.bank_name }} · …{{ a.account_number|slice:"-4:" }}</small>{% endif %}</td><td>{{ a.get_group_display }}</td><td class="money">{{ bal|floatformat:2 }}</td></tr>{% endfor %}
+</tbody></table></div></article>
+{% if perms.ledger.add_account %}<article class="card detail-card"><h2>Add a bank account</h2>
+<form method="post" class="form-grid">{% csrf_token %}<input type="hidden" name="form" value="bank">{% if bank_form.non_field_errors %}<div class="alert alert--error field--wide">{{ bank_form.non_field_errors }}</div>{% endif %}{% for field in bank_form %}{% include "partials/field.html" with field=field %}{% endfor %}<div class="field field--wide"><button class="button button--primary" type="submit">Add account</button></div></form></article>{% endif %}
+</section>{% endblock %}

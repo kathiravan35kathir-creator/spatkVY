@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading page-heading--actions"><div><span class="eyebrow">CASH &amp; BANK</span><h1>Cash and bank</h1><p>Every rupee in hand and in the bank, from receipts, payments, expenses and transfers.</p></div>
+<div class="page-actions">{% if perms.cash_bank.add_transfer %}<a class="button button--primary" href="{% url 'cash_bank:transfers' %}">⇄ Transfer / deposit</a>{% endif %}</div></section>
+{% include "cash_bank/_tabs.html" %}
+<section class="metric-grid" aria-label="Money summary">
+<div class="metric-card metric-card--sales"><div class="metric-card__top"><span class="metric-card__icon">₹</span><span class="metric-card__trend">cash + bank</span></div><p>Total money</p><strong>₹{{ total|floatformat:2 }}</strong></div>
+<div class="metric-card metric-card--ready"><div class="metric-card__top"><span class="metric-card__icon">▭</span><span class="metric-card__trend">all cash accounts</span></div><p>Cash in hand</p><strong>₹{{ cash|floatformat:2 }}</strong></div>
+<div class="metric-card metric-card--samples"><div class="metric-card__top"><span class="metric-card__icon">⌂</span><span class="metric-card__trend">all bank accounts</span></div><p>In the bank</p><strong>₹{{ bank|floatformat:2 }}</strong></div>
+<a class="metric-card metric-card--pending" href="{% url 'cash_bank:cheques' %}"><div class="metric-card__top"><span class="metric-card__icon">✎</span><span class="metric-card__trend">₹{{ pending_in|floatformat:2 }} in · ₹{{ pending_out|floatformat:2 }} out</span></div><p>Cheques not cleared</p><strong>{{ pending_count }}</strong></a>
+</section>
+<section class="detail-grid section-gap fit-tables">
+<article class="card data-card"><div class="card-header"><h2>Accounts</h2><p>Open one for its passbook.</p></div><div class="responsive-table"><table><thead><tr><th>Account</th><th>Type</th><th class="money">Balance</th></tr></thead><tbody>
+{% for a, bal in rows %}<tr><td><a class="table-primary" href="{% url 'cash_bank:statement' a.pk %}">{{ a.name }}<small>{{ a.code }}{% if a.account_number %} · {{ a.bank_name }} …{{ a.account_number|slice:"-4:" }}{% endif %}</small></a></td><td>{{ a.get_kind_display }}</td><td class="money {% if bal < 0 %}overdue{% endif %}">₹{{ bal|floatformat:2 }}</td></tr>{% endfor %}
+</tbody></table></div></article>
+<article class="card data-card"><div class="card-header"><h2>Latest money movements</h2></div><div class="responsive-table"><table><thead><tr><th>Date</th><th>What</th><th>Account</th><th class="money">In</th><th class="money">Out</th></tr></thead><tbody>
+{% for e in movements %}<tr><td>{{ e.voucher.date|date:"d/m" }}</td><td>{{ e.voucher.get_voucher_type_display }}<small>{{ e.voucher.reference }}{% if e.voucher.narration %} · {{ e.voucher.narration|truncatechars:40 }}{% endif %}</small></td><td>{{ e.account.name }}</td><td class="money">{% if e.debit %}{{ e.debit|floatformat:2 }}{% endif %}</td><td class="money">{% if e.credit %}{{ e.credit|floatformat:2 }}{% endif %}</td></tr>{% empty %}<tr><td colspan="5"><div class="table-empty">No money has moved yet.</div></td></tr>{% endfor %}
+</tbody></table></div></article>
+</section>
+{% if perms.ledger.add_account %}<section class="card form-panel section-gap"><header><span>+</span><div><h2>Add a cash or bank account</h2><p>For each bank account you use, or a separate petty-cash box.</p></div></header>
+<form method="post" class="form-grid form-panel__body">{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert--error field--wide">{{ form.non_field_errors }}</div>{% endif %}{% for field in form %}{% include "partials/field.html" with field=field %}{% endfor %}<div class="field field--wide"><button class="button button--primary" type="submit">Add account</button></div></form></section>{% endif %}
+{% endblock %}

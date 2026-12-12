@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">RECURRING INVOICE</span><h1>Repeat {{ source.number }}</h1><p>{{ source.party_name }} · ₹{{ source.total|floatformat:2 }}. Each new invoice copies these lines and prices; change the pattern invoice's prices by starting a new schedule.</p></div></section>
+<section class="card form-panel"><form method="post" class="form-grid form-panel__body">{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert--error field--wide">{{ form.non_field_errors }}</div>{% endif %}{% for field in form %}{% include "partials/field.html" with field=field %}{% endfor %}
+<div class="form-footer field--wide"><a class="button button--secondary" href="{{ source.get_absolute_url }}">Cancel</a><button class="button button--primary" type="submit">Set up</button></div></form></section>
+<p class="hint">Invoices are made when someone presses “Make invoices due today” on Automation and data, or by the scheduled task <code>manage.py make_recurring</code> if it is set up on the server.</p>{% endblock %}

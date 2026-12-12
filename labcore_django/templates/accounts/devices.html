@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading page-heading--actions"><div><a class="text-link" href="{% url 'core:settings' %}">← Settings</a><h1>Sign-in PIN and devices</h1><p>Computers where you can sign in with your PIN. Each one works for {{ days }} days after your full sign-in, then asks for your password and authenticator again.</p></div>
+<div class="page-actions"><a class="button button--primary" href="{% url 'accounts:pin_setup' %}">{% if current %}Change PIN on this browser{% else %}Set a PIN for this browser{% endif %}</a></div></section>
+<section class="card data-card"><div class="responsive-table"><table><thead><tr><th>Device</th><th>Set up</th><th>Last used</th><th>PIN works until</th><th>Status</th><th></th></tr></thead><tbody>
+{% for d in devices %}<tr><td><strong class="table-primary">{{ d.get_kind_display }}</strong><small>{{ d.label|default:"—" }}{% if current and current.pk == d.pk %} · this browser{% endif %}</small></td><td>{{ d.created_at|date:"d M Y H:i" }}</td><td>{{ d.last_used_at|date:"d M Y H:i"|default:"—" }}</td><td>{{ d.expires_at|date:"d M Y" }}</td>
+<td>{% if d.is_active %}<span class="badge badge--ready">Active</span>{% else %}<span class="badge">Ended</span><small>{{ d.revoke_reason|default:"Expired" }}</small>{% endif %}</td>
+<td>{% if d.is_active %}<form method="post" data-confirm="Remove this device? It will need your password and authenticator next time.">{% csrf_token %}<input type="hidden" name="device" value="{{ d.pk }}"><button class="button button--danger" type="submit">Remove</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6"><div class="table-empty"><strong>No PIN devices yet.</strong><span>Set a PIN for this browser above, or in the desktop app after you sign in.</span></div></td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

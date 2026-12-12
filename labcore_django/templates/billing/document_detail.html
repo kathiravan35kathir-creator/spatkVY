@@ -1,0 +1,68 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading page-heading--actions"><div><span class="eyebrow">BILLING · {{ doc.title|upper }}</span>
+<h1>{{ doc.number|default:"Draft" }} <span class="badge doc-status-{{ doc.status }}">{{ doc.get_status_display }}</span></h1>
+<p><a class="text-link" href="{% url 'parties:detail' doc.customer_id %}">{{ doc.party_name }}</a> · {{ doc.date|date:"d/m/Y" }}{% if doc.due_date %} · due {{ doc.due_date|date:"d/m/Y" }}{% endif %}{% if doc.customer_category %} · {{ doc.customer_category|title }} prices{% endif %}</p></div>
+<div class="page-actions">
+  {% if doc.is_draft %}
+    {% if perms.billing.change_document %}<a class="button button--secondary" href="{% url 'billing:edit' doc.pk %}">Edit</a>
+    <form method="post" action="{% url 'billing:discard' doc.pk %}" data-confirm="Discard this draft?">{% csrf_token %}<button class="button button--secondary" type="submit">Discard</button></form>{% endif %}
+    {% if perms.billing.issue_document %}<form method="post" action="{% url 'billing:issue' doc.pk %}" data-confirm="Issue this {{ doc.title|lower }}? It gets its number and can no longer be edited.">{% csrf_token %}<button class="button button--primary" type="submit">Issue</button></form>{% endif %}
+  {% endif %}
+  {% url 'billing:pdf' doc.pk as print_url %}{% include "partials/print_with.html" with print_url=print_url %}
+  {% if doc.doc_type == "invoice" and not doc.is_draft %}<a class="button button--secondary" href="{% url 'billing:pdf' doc.pk %}?copy=duplicate" target="_blank" rel="noopener">Duplicate copy</a>{% endif %}
+  {% for to, label in conversions %}{% if perms.billing.issue_document %}<form method="post" action="{% url 'billing:convert' doc.pk to %}">{% csrf_token %}<button class="button button--secondary" type="submit">Convert to {{ label|lower }}</button></form>{% endif %}{% endfor %}
+  {% if doc.doc_type == "invoice" and doc.is_open and perms.billing.add_payment %}<a class="button button--primary" href="{% url 'billing:payment_new' %}?customer={{ doc.customer_id }}">Record payment</a>{% endif %}
+  {% if doc.doc_type == "invoice" and doc.status != "draft" and doc.status != "cancelled" and perms.billing.add_document %}<a class="button button--secondary" href="{% url 'billing:credit_note' doc.pk %}">Credit note</a>{% endif %}
+  {% if doc.doc_type == "invoice" and doc.status != "draft" and doc.status != "cancelled" and perms.tools.add_recurringinvoice %}<a class="button button--secondary" href="{% url 'tools:recurring_new' doc.pk %}">Repeat this invoice</a>{% endif %}
+  {% if doc.doc_type == "invoice" and not doc.is_draft %}<a class="button button--secondary" href="{% url 'stock:thermal' doc.pk %}?w=80" target="_blank" rel="noopener">Receipt (80 mm)</a>{% endif %}
+</div></section>
+{% if stock_short %}<div class="alert">Not enough stock for: {% for item, need, have in stock_short %}<b>{{ item.name }}</b> (need {{ need|floatformat:"-3" }}, have {{ have|floatformat:"-3" }}){% if not forloop.last %}, {% endif %}{% endfor %}. You can still issue it; stock will go below zero until you record the purchase.</div>{% endif %}
+{% if doc.status == "cancelled" %}<div class="alert alert--error">Cancelled {{ doc.cancelled_at|date:"d M Y H:i" }}: {{ doc.cancel_reason }}. The number is kept and the accounting entries were reversed.</div>{% endif %}
+<section class="detail-grid">
+  <article class="card detail-card"><h2>Customer</h2><dl>
+    <div><dt>Bill to</dt><dd>{{ doc.party_name }}<br><small>{{ doc.party_address }}</small></dd></div>
+    <div><dt>GSTIN</dt><dd>{{ doc.party_gstin|default:"Unregistered" }}</dd></div>
+    <div><dt>Contact</dt><dd>{{ doc.contact_name|default:"—" }} {{ doc.contact_phone }} {{ doc.contact_email }}</dd></div>
+    <div><dt>Customer balance</dt><dd>₹{{ party_balance|floatformat:2 }} {% if party_balance < 0 %}(advance){% endif %}</dd></div>
+  </dl></article>
+  <article class="card detail-card"><h2>Tax and links</h2><dl>
+    <div><dt>Place of supply</dt><dd>{{ doc.place_of_supply }} · {% if not doc.tax_applicable %}Bill of supply (no GST){% elif doc.is_interstate %}IGST{% else %}CGST + SGST{% endif %}</dd></div>
+    {% if doc.customer_reference %}<div><dt>Reference</dt><dd>{{ doc.customer_reference }}</dd></div>{% endif %}
+    {% if doc.sample_request %}<div><dt>Sample request</dt><dd><a class="text-link" href="{{ doc.sample_request.get_absolute_url }}">{{ doc.sample_request.request_no }}</a></dd></div>{% endif %}
+    {% if doc.converted_from %}<div><dt>From</dt><dd><a class="text-link" href="{{ doc.converted_from.get_absolute_url }}">{{ doc.converted_from }}</a></dd></div>{% endif %}
+    {% for c in doc.conversions.all %}<div><dt>Converted to</dt><dd><a class="text-link" href="{{ c.get_absolute_url }}">{{ c }}</a></dd></div>{% endfor %}
+    {% if doc.original_invoice %}<div><dt>Against invoice</dt><dd><a class="text-link" href="{{ doc.original_invoice.get_absolute_url }}">{{ doc.original_invoice.number }}</a>{% if doc.reason %} · {{ doc.reason }}{% endif %}</dd></div>{% endif %}
+  </dl></article>
+  <article class="card detail-card"><h2>Amounts</h2><dl>
+    <div><dt>Taxable</dt><dd class="money">₹{{ doc.taxable|floatformat:2 }}</dd></div>
+    {% if doc.is_interstate %}<div><dt>IGST</dt><dd class="money">₹{{ doc.igst|floatformat:2 }}</dd></div>{% else %}<div><dt>CGST / SGST</dt><dd class="money">₹{{ doc.cgst|floatformat:2 }} / ₹{{ doc.sgst|floatformat:2 }}</dd></div>{% endif %}
+    <div><dt>Round off</dt><dd class="money">₹{{ doc.round_off|floatformat:2 }}</dd></div>
+    <div><dt>Total</dt><dd class="money money-lg">₹{{ doc.total|floatformat:2 }}</dd></div>
+    {% if doc.doc_type == "invoice" %}<div><dt>Received / credited</dt><dd class="money">₹{{ doc.amount_paid|floatformat:2 }} / ₹{{ doc.amount_credited|floatformat:2 }}</dd></div>
+    <div><dt>Balance due</dt><dd class="money"><b>₹{{ doc.balance_due|floatformat:2 }}</b></dd></div>{% endif %}
+  </dl></article>
+</section>
+<section class="card data-card section-gap"><div class="card-header"><h2>Lines</h2></div><div class="responsive-table"><table><thead><tr><th>#</th><th>Description</th><th>SAC</th><th class="money">Qty</th><th class="money">Rate</th><th class="money">Disc %</th><th class="money">Taxable</th><th class="money">GST</th><th class="money">Tax</th><th class="money">Amount</th></tr></thead><tbody>
+{% for l in lines %}<tr><td>{{ forloop.counter }}</td><td>{{ l.description }}{% if l.test_job %}<small><a href="{% url 'lab:job' l.test_job_id %}">{{ l.test_job.job_code }}</a></small>{% endif %}</td><td>{{ l.sac_hsn }}</td><td class="money">{{ l.qty|floatformat:"-3" }} {{ l.unit }}</td><td class="money">{{ l.rate|floatformat:2 }}</td><td class="money">{{ l.discount_pct|floatformat:"-2" }}</td><td class="money">{{ l.taxable|floatformat:2 }}</td><td class="money">{{ l.gst_rate|floatformat:"-2" }}%</td><td class="money">{{ l.tax|floatformat:2 }}</td><td class="money">{{ l.total|floatformat:2 }}</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% if doc.doc_type == "invoice" and not doc.is_draft %}
+<section class="detail-grid section-gap">
+<article class="card detail-card"><h2>Payments received</h2>
+{% if allocations %}<table class="sum-table">{% for a in allocations %}<tr><td><a class="text-link" href="{{ a.payment.get_absolute_url }}">{{ a.payment.number }}</a> · {{ a.date|date:"d/m/Y" }}{% if a.payment.status == "cancelled" %} <span class="badge doc-status-cancelled">cancelled</span>{% endif %}</td><td class="money">₹{{ a.amount|floatformat:2 }}</td></tr>{% endfor %}</table>{% else %}<p class="hint">No payments yet.</p>{% endif %}
+{% if advance and doc.is_open %}<p class="hint">This customer has ₹{{ advance|floatformat:2 }} unused advance. Open the receipt to apply it.</p>{% endif %}
+{% for cn in credit_notes %}<p>Credit note <a class="text-link" href="{{ cn.get_absolute_url }}">{{ cn.number|default:"draft" }}</a> · ₹{{ cn.total|floatformat:2 }} · {{ cn.get_status_display }}</p>{% endfor %}
+</article>
+{% if doc.status != "cancelled" and perms.billing.issue_document %}
+<article class="card detail-card"><h2>Send to customer</h2>
+<form method="post" action="{% url 'billing:share' doc.pk %}" class="form-grid">{% csrf_token %}
+<label class="field"><span>Mobile (WhatsApp)</span><input type="text" name="mobile" value="{{ doc.contact_phone }}" maxlength="15"></label>
+<label class="field"><span>Email</span><input type="email" name="email" value="{{ doc.contact_email }}"></label>
+<div class="field field--wide"><label class="choice"><input type="checkbox" name="channel" value="whatsapp" checked> WhatsApp</label> <label class="choice"><input type="checkbox" name="channel" value="email" checked> Email</label></div>
+<div class="field field--wide"><button class="button button--primary" type="submit">Send PDF link</button> <span class="hint">The link works for 30 days.</span></div></form>
+{% for s in shares %}<p class="hint">Sent {{ s.created_at|date:"d M H:i" }} by {{ s.channel }} to {{ s.sent_to }}{% if s.opened_at %} · opened {{ s.opened_at|date:"d M H:i" }}{% endif %}</p>{% endfor %}
+</article>{% endif %}
+</section>{% endif %}
+{% if not doc.is_draft and doc.status != "cancelled" and perms.billing.cancel_document %}
+<section class="card data-card section-gap"><div class="card-body"><form method="post" action="{% url 'billing:cancel' doc.pk %}" class="inline-form" data-confirm="Cancel {{ doc.number }}? The number is kept and the accounting entries are reversed.">{% csrf_token %}<b>Cancel this document</b> <input type="text" name="reason" required maxlength="200" placeholder="Reason (required)"><button class="button button--danger" type="submit">Cancel {{ doc.title|lower }}</button></form></div></section>{% endif %}
+{% include "integrations/_doc_panel.html" %}
+{% endblock %}

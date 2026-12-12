@@ -1,0 +1,38 @@
+<aside class="sidebar" aria-label="Primary navigation" data-sidebar>
+  <div class="sidebar__brand"><span class="brand-mark" aria-hidden="true">SV</span><span class="brand-copy"><strong>{{ app_name }}</strong><small>Research &amp; analysis lab</small></span><button class="icon-button sidebar__collapse" type="button" aria-label="Collapse sidebar" aria-expanded="true" data-sidebar-toggle>‹</button></div>
+  <div class="company-card"><span>COMPANY</span><strong>{{ company_name }}</strong><small>Private workspace</small></div>
+  <nav class="nav-list">
+    <a class="nav-item {% if active_module == 'dashboard' %}is-active{% endif %}" href="{% url 'core:dashboard' %}"><i>⌂</i><span>Dashboard</span></a>
+    <span class="nav-label">LABORATORY</span>
+    {% if perms.intake.view_formlink %}<a class="nav-item {% if active_module == 'form_links' %}is-active{% endif %}" href="{% url 'intake:links' %}"><i>✉</i><span>Form links</span></a>{% endif %}
+    {% if perms.intake.view_samplerequest %}<a class="nav-item {% if active_module == 'requests' %}is-active{% endif %}" href="{% url 'intake:requests' %}"><i>◉</i><span>Sample requests</span></a>{% endif %}
+    {% if perms.lab.view_testjob %}<a class="nav-item {% if active_module == 'lab_panel' %}is-active{% endif %}" href="{% url 'lab:panel' %}"><i>⌬</i><span>Lab panel</span></a>
+    <a class="nav-item {% if active_module == 'board' %}is-active{% endif %}" href="{% url 'lab:board' %}"><i>▤</i><span>Test tracker</span></a>{% endif %}
+    {% if perms.forms_builder.view_testtype %}<a class="nav-item {% if active_module == 'test_types' %}is-active{% endif %}" href="{% url 'forms_builder:index' %}"><i>☰</i><span>Test types</span></a>{% endif %}
+    <span class="nav-label">BUSINESS</span>
+    {% if perms.parties.view_party %}<a class="nav-item {% if active_module == 'parties' %}is-active{% endif %}" href="{% url 'parties:index' %}"><i>◎</i><span>Parties</span></a>{% endif %}
+    {% if perms.items.view_item %}<a class="nav-item {% if active_module == 'items' %}is-active{% endif %}" href="{% url 'items:index' %}"><i>◇</i><span>Items &amp; Services</span></a>{% endif %}
+    <span class="nav-label">BILLING</span>
+    {% if perms.billing.view_document %}<a class="nav-item {% if active_module == 'billing' and not slug and tab != 'payments' %}is-active{% endif %}" href="{% url 'billing:dashboard' %}"><i>₹</i><span>Billing</span></a>
+    <a class="nav-item {% if slug == 'invoices' %}is-active{% endif %}" href="{% url 'billing:list' 'invoices' %}"><i>▣</i><span>Invoices</span></a>
+    <a class="nav-item {% if slug == 'quotations' or slug == 'proformas' %}is-active{% endif %}" href="{% url 'billing:list' 'quotations' %}"><i>❏</i><span>Quotations &amp; proformas</span></a>
+    <a class="nav-item {% if slug == 'sale-orders' or slug == 'challans' %}is-active{% endif %}" href="{% url 'billing:list' 'sale-orders' %}"><i>☑</i><span>Orders &amp; challans</span></a>
+    <a class="nav-item {% if slug == 'credit-notes' %}is-active{% endif %}" href="{% url 'billing:list' 'credit-notes' %}"><i>↺</i><span>Credit notes</span></a>{% endif %}
+    {% if perms.billing.view_payment %}<a class="nav-item {% if tab == 'payments' or active_module == 'receipts' %}is-active{% endif %}" href="{% url 'billing:payments' %}"><i>↓</i><span>Receipts</span></a>{% endif %}
+    {% if perms.purchases.view_bill %}<a class="nav-item {% if active_module == 'purchases' and tab != 'payments' %}is-active{% endif %}" href="{% url 'purchases:index' %}"><i>⇩</i><span>Purchases</span></a>{% endif %}
+    {% if perms.purchases.view_supplierpayment %}<a class="nav-item {% if active_module == 'purchases' and tab == 'payments' %}is-active{% endif %}" href="{% url 'purchases:payments' %}"><i>↑</i><span>Payments out</span></a>{% endif %}
+    {% if perms.expenses.view_expense %}<a class="nav-item {% if active_module == 'expenses' %}is-active{% endif %}" href="{% url 'expenses:list' 'expenses' %}"><i>✎</i><span>Expenses</span></a>{% endif %}
+    {% if perms.stock.view_movement %}<a class="nav-item {% if active_module == 'stock' %}is-active{% endif %}" href="{% url 'stock:index' %}"><i>▦</i><span>Stock</span></a>{% endif %}
+    {% if perms.billing.issue_document %}<a class="nav-item {% if active_module == 'stock' and tab == 'pos' %}is-active{% endif %}" href="{% url 'stock:pos' %}"><i>⊞</i><span>Quick sale (POS)</span></a>{% endif %}
+    {% if perms.ledger.view_account %}<a class="nav-item {% if active_module == 'cash_bank' %}is-active{% endif %}" href="{% url 'cash_bank:index' %}"><i>⌂</i><span>Cash &amp; bank</span></a>{% endif %}
+    {% if perms.billing.view_reports %}<a class="nav-item {% if active_module == 'reports' %}is-active{% endif %}" href="{% url 'reports:index' %}"><i>▥</i><span>Reports</span></a>{% endif %}
+    {% if perms.ledger.view_account %}<a class="nav-item {% if page_title == 'Books and accounts' %}is-active{% endif %}" href="{% url 'billing:books' %}"><i>☷</i><span>Books</span></a>{% endif %}
+    <span class="nav-label">ADMIN</span>
+    {% if perms.auth.view_user %}<a class="nav-item {% if active_module == 'users' %}is-active{% endif %}" href="{% url 'accounts:users' %}"><i>☺</i><span>Staff users</span></a>{% endif %}
+    {% if perms.billing.view_document %}<a class="nav-item {% if active_module == 'integrations' %}is-active{% endif %}" href="{% url 'integrations:index' %}"><i>⇆</i><span>Integrations</span></a>
+    <a class="nav-item {% if active_module == 'tools' %}is-active{% endif %}" href="{% url 'tools:index' %}"><i>⟳</i><span>Automation &amp; data</span></a>{% endif %}
+    <a class="nav-item {% if active_module == 'settings' or active_module == 'company' %}is-active{% endif %}" href="{% url 'core:settings' %}"><i>⚙</i><span>Settings</span></a>
+    {% if perms.notify.view_messagelog %}<a class="nav-item {% if active_module == 'messages' %}is-active{% endif %}" href="{% url 'notify:index' %}"><i>✆</i><span>Message log</span></a>{% endif %}
+    {% if perms.core.view_auditlog %}<a class="nav-item {% if active_module == 'audit' %}is-active{% endif %}" href="{% url 'core:audit' %}"><i>⎙</i><span>Audit log</span></a>{% endif %}
+  </nav>
+</aside>

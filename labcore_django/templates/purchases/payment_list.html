@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading page-heading--actions"><div><span class="eyebrow">PURCHASES</span><h1>Payments out</h1><p>Money paid to suppliers.</p></div>
+<div class="page-actions"><a class="button button--secondary" href="?{{ request.GET.urlencode }}&export=xlsx">Export Excel</a>{% if perms.purchases.add_supplierpayment %}<a class="button button--primary" href="{% url 'purchases:payment_new' %}">+ Payment out</a>{% endif %}</div></section>
+{% include "purchases/_tabs.html" %}
+<section class="card data-card"><form class="list-toolbar" method="get"><label class="list-search"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Number, supplier, reference" aria-label="Search"></label>
+<input type="date" name="from" value="{{ request.GET.from }}" aria-label="From date"><input type="date" name="to" value="{{ request.GET.to }}" aria-label="To date"><button class="button button--secondary" type="submit">Apply</button></form>
+<div class="responsive-table"><table><thead><tr><th>Number</th><th>Date</th><th>Supplier</th><th>Mode</th><th class="money">Paid</th><th class="money">TDS</th><th>Status</th></tr></thead><tbody>
+{% for p in payments %}<tr><td><a class="table-primary" href="{{ p.get_absolute_url }}">{{ p.number }}<small>{{ p.reference }}</small></a></td><td>{{ p.date|date:"d/m/Y" }}</td><td>{{ p.supplier.party_name }}</td><td>{{ p.get_mode_display }}</td><td class="money">{{ p.amount|floatformat:2 }}</td><td class="money">{{ p.tds_amount|floatformat:2 }}</td><td><span class="badge {% if p.status == 'cancelled' %}doc-status-cancelled{% else %}doc-status-paid{% endif %}">{{ p.get_status_display }}</span></td></tr>
+{% empty %}<tr><td colspan="7"><div class="table-empty"><strong>No payments yet</strong><span>Record one with “+ Payment out”.</span></div></td></tr>{% endfor %}
+</tbody></table></div>{% include "partials/pager.html" %}</section>{% endblock %}

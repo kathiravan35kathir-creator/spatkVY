@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{{ doc.number|default:"Draft" }}</title><meta name="robots" content="noindex">
+<style>
+@page { size: {{ width }}mm auto; margin: 2mm; }
+body { font: 11px/1.35 "Courier New", monospace; width: {% if width == "58" %}54mm{% else %}76mm{% endif %}; margin: 0 auto; color: #000; }
+h1 { font-size: 14px; text-align: center; margin: 0 0 2px; } .c { text-align: center; } .r { text-align: right; }
+table { width: 100%; border-collapse: collapse; } td { vertical-align: top; padding: 1px 0; }
+hr { border: 0; border-top: 1px dashed #000; margin: 4px 0; } .big { font-size: 14px; font-weight: bold; }
+@media screen { body { margin-top: 12px; } .tip { font: 12px sans-serif; text-align: center; color: #555; } }
+@media print { .tip { display: none; } }
+</style></head><body onload="window.print()">
+<h1>{{ company.legal_name }}</h1>
+<div class="c">{{ company.address|linebreaksbr }}{% if company.phone %}<br>Ph {{ company.phone }}{% endif %}{% if company.gstin %}<br>GSTIN {{ company.gstin }}{% endif %}</div><hr>
+<div class="c"><b>{{ doc.get_doc_type_display|upper }}</b></div>
+<div>No: {{ doc.number|default:"DRAFT" }}<br>Date: {{ doc.date|date:"d/m/Y" }}<br>To: {{ doc.party_name }}{% if doc.party_gstin %}<br>GSTIN: {{ doc.party_gstin }}{% endif %}</div><hr>
+<table>{% for l in doc.lines.all %}<tr><td colspan="2">{{ l.description }}</td></tr><tr><td>{{ l.qty|floatformat:"-3" }} × {{ l.rate|floatformat:2 }}{% if l.discount_pct %} -{{ l.discount_pct|floatformat:"-2" }}%{% endif %} @{{ l.gst_rate|floatformat:"-2" }}%</td><td class="r">{{ l.total|floatformat:2 }}</td></tr>{% endfor %}</table><hr>
+<table><tr><td>Taxable</td><td class="r">{{ doc.taxable|floatformat:2 }}</td></tr>
+{% if doc.igst %}<tr><td>IGST</td><td class="r">{{ doc.igst|floatformat:2 }}</td></tr>{% else %}<tr><td>CGST</td><td class="r">{{ doc.cgst|floatformat:2 }}</td></tr><tr><td>SGST</td><td class="r">{{ doc.sgst|floatformat:2 }}</td></tr>{% endif %}
+{% if doc.round_off %}<tr><td>Round off</td><td class="r">{{ doc.round_off|floatformat:2 }}</td></tr>{% endif %}
+<tr class="big"><td>TOTAL</td><td class="r">₹{{ doc.total|floatformat:2 }}</td></tr>
+{% if doc.amount_paid %}<tr><td>Paid</td><td class="r">{{ doc.amount_paid|floatformat:2 }}</td></tr>{% endif %}{% if doc.balance_due %}<tr><td>Balance</td><td class="r">{{ doc.balance_due|floatformat:2 }}</td></tr>{% endif %}</table><hr>
+<div class="c">Thank you!</div><p class="tip">Choose your {{ width }} mm receipt printer in the print dialog.</p>
+</body></html>

@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">SPARKVY BILLING</span><h1>Reports</h1><p>Built from issued documents and the books. Drafts and cancelled documents are left out. Every report exports to Excel.</p></div></section>
+<section class="metric-grid">{% for slug, title, text in reports %}<a class="card detail-card report-card" href="{% if slug == 'party_ledger' %}{% url 'reports:party_ledger_pick' %}{% else %}{% url 'reports:'|add:slug %}{% endif %}"><h2>{{ title }}</h2><p class="hint">{{ text }}</p></a>{% endfor %}</section>
+{% endblock %}

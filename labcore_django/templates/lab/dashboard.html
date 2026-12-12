@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading page-heading--actions"><div>{% now "l, j F Y" as today %}<span class="eyebrow">{{ today|upper }}</span><h1>Laboratory dashboard</h1><p>Live view of samples and analyses in the lab.</p></div><div class="page-actions">{% if perms.lab.view_testjob %}<a class="button button--secondary" href="{% url 'lab:panel' %}">Open lab panel</a>{% endif %}{% if perms.intake.add_formlink %}<a class="button button--primary" href="{% url 'intake:send' %}">+ Send form link</a>{% endif %}</div></section>
+<div data-live-url="{% url 'core:dashboard_live' %}" data-live-interval="15000">{% include "lab/_dashboard_live.html" %}</div>
+{% endblock %}

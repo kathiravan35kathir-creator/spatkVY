@@ -1,0 +1,13 @@
+<section class="live-feed" aria-label="Live sample feed">
+<article class="card live-tracker"><div class="card-header"><div><h2><span class="live-dot" aria-hidden="true"></span> Live sample tracker</h2><p>Every sample in the lab and the stage it is at. Updates by itself.</p></div><a href="{% url 'lab:board' %}?status=open">Test tracker →</a></div>
+<div class="live-legend" aria-hidden="true">{% for s in stages %}<span>{{ forloop.counter }}. {{ s }}</span>{% endfor %}</div>
+<ul class="live-samples">{% for row in live_samples %}<li class="live-sample stage-{{ row.stage_index }}">
+<div class="live-sample__id"><a class="table-primary" href="{% url 'lab:sample' row.sample.sample_code %}">{{ row.sample.sample_code }}</a><small>{{ row.sample.request.customer_name|truncatechars:34 }} · {{ row.sample.material|truncatechars:28 }}</small></div>
+<ol class="live-steps" aria-label="Stage: {{ row.stage }}">{% for name, done, current in row.steps %}<li class="{% if done %}is-done{% elif current %}is-current{% endif %}" title="{{ name }}"><span></span></li>{% endfor %}</ol>
+<span class="badge live-stage live-stage--{{ row.stage_index }}">{{ row.stage }}</span>
+<div class="live-tests">{% for job in row.jobs %}<a class="badge status-{{ job.status }}" href="{% url 'lab:job' job.pk %}" title="{{ job.job_code }}">{{ job.test_name|truncatechars:22 }}: {{ job.get_status_display }}</a>{% empty %}<span class="muted">No tests</span>{% endfor %}</div>
+<time class="live-when" datetime="{{ row.last_activity|date:'c' }}">{{ row.last_activity|timesince }} ago</time>
+</li>{% empty %}<li class="table-empty"><strong>No samples in the lab right now.</strong><span>New samples appear here as soon as they are registered.</span></li>{% endfor %}</ul></article>
+<article class="card live-events"><div class="card-header"><div><h2>Latest activity</h2><p>Stage changes as they happen</p></div></div>
+<ol class="live-stream">{% for e in live_events %}<li class="ev-{{ e.status }}"><time datetime="{{ e.at|date:'c' }}">{{ e.at|date:"d M H:i" }}</time><div><b>{% if e.job_id %}<a href="{% url 'lab:job' e.job_id %}">{{ e.sample_code }}</a>{% else %}<a href="{% url 'lab:sample' e.sample_code %}">{{ e.sample_code }}</a>{% endif %}</b> {{ e.text }}{% if e.by %}<small>by {{ e.by }}</small>{% endif %}{% if e.note %}<em>“{{ e.note|truncatechars:80 }}”</em>{% endif %}</div></li>{% empty %}<li class="muted">Nothing yet today.</li>{% endfor %}</ol></article>
+</section>

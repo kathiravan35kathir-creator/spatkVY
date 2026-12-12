@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">ADMIN</span><h1>Company settings</h1><p>Details printed on forms, labels, invoices and messages.</p></div></section>
+<form method="post" enctype="multipart/form-data" class="entity-form" novalidate>{% csrf_token %}
+{% if form.non_field_errors %}<div class="alert alert--error">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+{% for title, text, fields in form.sections %}<section class="card form-panel"><header><span>{{ forloop.counter }}</span><div><h2>{{ title }}</h2><p>{{ text }}</p></div></header>
+<div class="form-grid form-panel__body">{% for field in fields %}{% include "partials/field.html" %}{% if field.name == "logo_upload" and profile.logo_id %}<p class="hint field--wide">Current logo: {{ profile.logo.original_name }}</p>{% endif %}{% if field.name == "signature_upload" and profile.signature_id %}<p class="hint field--wide">Current signature: {{ profile.signature.original_name }}</p>{% endif %}{% endfor %}</div></section>{% endfor %}
+<div class="form-footer"><button class="button button--primary" type="submit">Save settings</button></div></form>{% endblock %}

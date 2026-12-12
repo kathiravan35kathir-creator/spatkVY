@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">TEST MODE</span><h1>Test payment page</h1><p>This page stands in for the payment gateway while PAYMENT_PROVIDER is “test”. No real money moves.</p></div></section>
+<section class="card detail-card"><dl><div><dt>Invoice</dt><dd><a href="{{ link.document.get_absolute_url }}">{{ link.document.number }}</a> · {{ link.document.party_name }}</dd></div><div><dt>Amount</dt><dd><b>₹{{ link.amount|floatformat:2 }}</b></dd></div><div><dt>Link</dt><dd>{{ link.provider_ref }} · {{ link.get_status_display }}</dd></div></dl>
+{% if link.status == "created" %}<form method="post" data-confirm="Record a TEST payment of ₹{{ link.amount|floatformat:2 }}? A receipt will be created against the invoice.">{% csrf_token %}<button class="button button--primary" type="submit">Simulate successful payment</button></form>{% endif %}</section>{% endblock %}

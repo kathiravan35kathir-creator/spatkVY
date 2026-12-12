@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block content %}{% include "reports/_head.html" with lead="From the books. A cancelled document counts on the day it was cancelled. Amounts exclude GST you can claim back." %}{% include "reports/_range.html" %}
+<section class="metric-grid section-gap">
+<div class="metric-card metric-card--sales"><p>Total income</p><strong>₹{{ r.income|floatformat:2 }}</strong></div>
+<div class="metric-card metric-card--pending"><p>Purchases and expenses</p><strong>₹{{ r.costs|floatformat:2 }}</strong></div>
+<div class="metric-card {% if r.net_profit < 0 %}metric-card--pending{% else %}metric-card--ready{% endif %}"><p>{% if r.net_profit < 0 %}Net loss{% else %}Net profit{% endif %}</p><strong>₹{{ r.net_profit|floatformat:2 }}</strong></div>
+<div class="metric-card metric-card--samples"><p>Profit margin</p><strong>{% if r.margin is not None %}{{ r.margin }}%{% else %}—{% endif %}</strong></div>
+</section>
+<section class="card data-card section-gap"><div class="responsive-table"><table class="statement-table"><tbody>
+{% for s in r.sections %}<tr class="section-row"><th colspan="2">{{ s.title }}</th></tr>
+{% for row in s.rows %}<tr><td class="indent">{{ row.account.name }} <small>{{ row.account.code }}</small></td><td class="money">{{ row.amount|floatformat:2 }}</td></tr>{% empty %}<tr><td class="indent hint">None in this period.</td><td></td></tr>{% endfor %}
+<tr class="subtotal"><td>Total {{ s.title|lower }}</td><td class="money">{{ s.total|floatformat:2 }}</td></tr>
+{% if s.key == "direct" %}<tr class="subtotal strong"><td>Gross profit (testing income − purchases)</td><td class="money">{{ r.gross_profit|floatformat:2 }}</td></tr>{% endif %}
+{% endfor %}</tbody>
+<tfoot><tr class="grand"><td>{% if r.net_profit < 0 %}Net loss{% else %}Net profit{% endif %}</td><td class="money">₹{{ r.net_profit|floatformat:2 }}</td></tr></tfoot></table></div></section>{% endblock %}

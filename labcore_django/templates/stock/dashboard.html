@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading page-heading--actions"><div><span class="eyebrow">STOCK</span><h1>Stock</h1><p>Lab chemicals, consumables and goods you buy or sell. Purchase bills add stock, invoices and challans take it out. Tests and services are never counted.</p></div>
+<div class="page-actions"><a class="button button--secondary" href="?{{ request.GET.urlencode }}&export=xlsx">Export Excel</a>{% if perms.stock.adjust_stock %}<a class="button button--primary" href="{% url 'stock:adjust' %}">± Adjust stock</a>{% endif %}</div></section>
+{% include "stock/_tabs.html" %}
+<section class="metric-grid">
+<div class="metric-card metric-card--sales"><div class="metric-card__top"><span class="metric-card__icon">₹</span><span class="metric-card__trend">at average cost</span></div><p>Stock value</p><strong>₹{{ total_value|floatformat:2 }}</strong></div>
+<div class="metric-card metric-card--samples"><div class="metric-card__top"><span class="metric-card__icon">▦</span><span class="metric-card__trend">tracking stock</span></div><p>Items</p><strong>{{ item_count }}</strong></div>
+<a class="metric-card metric-card--pending" href="?low=1"><div class="metric-card__top"><span class="metric-card__icon">!</span><span class="metric-card__trend">{{ negative_count }} below zero</span></div><p>Low stock</p><strong>{{ low_count }}</strong></a>
+<a class="metric-card metric-card--ready" href="{% url 'stock:batches' %}?expiring=30"><div class="metric-card__top"><span class="metric-card__icon">⌛</span><span class="metric-card__trend">next 30 days</span></div><p>Batches expiring</p><strong>{{ expiring }}</strong></a>
+</section>
+<section class="card data-card section-gap"><form class="list-toolbar" method="get"><label class="search-field"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ q }}" placeholder="Item, SKU, barcode or category" data-shortcut-search></label>
+<select name="godown" aria-label="Godown"><option value="">All godowns</option>{% for g in godowns %}<option value="{{ g.pk }}" {% if godown == g %}selected{% endif %}>{{ g.name }}</option>{% endfor %}</select>
+<label class="choice"><input type="checkbox" name="low" value="1" {% if low_only %}checked{% endif %}> Low stock only</label><button class="button button--secondary" type="submit">Apply</button></form>
+<div class="responsive-table"><table><thead><tr><th>Item</th><th>Category</th><th class="money">In stock</th><th class="money">Reorder at</th><th class="money">Avg cost</th><th class="money">Value</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a class="table-primary" href="{% url 'stock:item' r.item.pk %}">{{ r.item.name }}<small>{{ r.item.sku }}{% if r.item.track_batches %} · batches{% endif %}{% if r.item.track_serials %} · serials{% endif %}</small></a></td><td>{{ r.item.category }}</td>
+<td class="money {% if r.negative or r.low %}overdue{% endif %}"><b>{{ r.qty|floatformat:"-3" }}</b> {{ r.item.unit }}</td><td class="money">{{ r.item.reorder_level|floatformat:"-3" }}</td><td class="money">{{ r.rate|floatformat:2 }}</td><td class="money">{{ r.value|floatformat:2 }}</td>
+<td>{% if r.negative %}<span class="badge doc-status-cancelled">Below zero</span>{% elif r.low %}<span class="badge doc-status-partly_paid">Reorder</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7"><div class="table-empty"><b>No stock items yet.</b> Add a product under Items &amp; Services with “Track inventory” on, then post its opening stock.</div></td></tr>{% endfor %}
+</tbody></table></div></section>
+<section class="card data-card section-gap"><div class="card-header"><h2>Latest movements</h2></div><div class="responsive-table"><table><thead><tr><th>Date</th><th>Item</th><th>Movement</th><th>Reference</th><th>Godown</th><th class="money">Qty</th></tr></thead><tbody>
+{% for m in recent %}<tr><td>{{ m.date|date:"d/m/Y" }}</td><td><a href="{% url 'stock:item' m.item.pk %}">{{ m.item.name }}</a></td><td>{{ m.get_kind_display }}<small>{{ m.note }}</small></td><td>{{ m.reference }}</td><td>{{ m.godown.name }}</td><td class="money">{{ m.qty|floatformat:"-3" }}</td></tr>{% empty %}<tr><td colspan="6"><div class="table-empty">No stock has moved yet.</div></td></tr>{% endfor %}
+</tbody></table></div></section>{% endblock %}

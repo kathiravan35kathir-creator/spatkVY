@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Message preview</title><style>
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#f4f7fb;color:#182338;font-size:13px}
+.wrap{padding:14px}.chan{background:#fff;border:1px solid #e1e7ef;border-radius:10px;margin-bottom:12px;overflow:hidden}
+.chan h2{margin:0;padding:8px 12px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#66758a;border-bottom:1px solid #e1e7ef}
+.chan .body{padding:12px;white-space:pre-line}.subject{font-weight:700}.sms{background:#e7f8f5;border-radius:12px;padding:10px 12px;max-width:340px}
+.count{color:#66758a;font-size:11px;margin-top:6px}</style></head><body><div class="wrap">
+<section class="chan"><h2>Email</h2><div class="body"><div class="subject">Subject: {{ m.email_subject }}</div></div></section>
+<section class="chan"><h2>Email body</h2>{{ m.email_html|safe }}</section>
+<section class="chan"><h2>SMS</h2><div class="body"><div class="sms">{{ m.sms_text }}</div><div class="count">{{ m.sms_text|length }} characters</div></div></section>
+<section class="chan"><h2>WhatsApp</h2><div class="body">Approved template: <b>{{ m.whatsapp_name }}</b><br>Fields sent in order: {{ m.whatsapp_params|join:" · " }}</div></section>
+</div></body></html>

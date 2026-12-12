@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Statement {{ party.party_name }}</title>
+<style>
+@page { size: A4; margin: 12mm; }
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1f2937; font-size: 9.5pt; line-height: 1.35; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 4px 6px; vertical-align: top; border-bottom: 1px solid #e5e7eb; }
+th { background: #f3f4f6; text-align: left; font-size: 85%; }
+.num { text-align: right; white-space: nowrap; }
+.muted { color: #6b7280; }
+.head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+h1 { margin: 0; font-size: 150%; } h2 { margin: 0; font-size: 130%; text-transform: uppercase; letter-spacing: .04em; }
+.box { border: 1px solid #d1d5db; border-radius: 4px; padding: 6px 8px; margin-bottom: 10px; }
+tfoot td { font-weight: 700; border-top: 2px solid #1f2937; }
+</style></head><body>
+<div class="head"><div><h1>{{ company.legal_name }}</h1><div class="muted">{{ company.address|linebreaksbr }}</div>{% if company.gstin %}<div>GSTIN {{ company.gstin }}</div>{% endif %}</div>
+<div style="text-align:right"><h2>Statement of account</h2><div>{{ start|date:"d M Y" }} to {{ end|date:"d M Y" }}</div><div class="muted">Printed {{ today|date:"d M Y" }}</div></div></div>
+<div class="box"><b>{{ party.party_name }}</b>{% if party.gst_number %} · GSTIN {{ party.gst_number }}{% endif %}<br><span class="muted">{{ party.full_billing_address }}</span></div>
+<table><thead><tr><th>Date</th><th>Particulars</th><th>Reference</th><th class="num">Debit ₹</th><th class="num">Credit ₹</th><th class="num">Balance ₹</th></tr></thead><tbody>
+<tr><td>{{ start|date:"d/m/Y" }}</td><td>Opening balance</td><td></td><td></td><td></td><td class="num">{{ ledger.opening|floatformat:2 }}</td></tr>
+{% for r in ledger.rows %}<tr><td>{{ r.date|date:"d/m/Y" }}</td><td>{{ r.type }}{% if r.narration %} <span class="muted">· {{ r.narration }}</span>{% endif %}</td><td>{{ r.reference }}</td><td class="num">{% if r.debit %}{{ r.debit|floatformat:2 }}{% endif %}</td><td class="num">{% if r.credit %}{{ r.credit|floatformat:2 }}{% endif %}</td><td class="num">{{ r.balance|floatformat:2 }}</td></tr>{% endfor %}
+</tbody><tfoot><tr><td colspan="3">Closing balance {{ end|date:"d/m/Y" }}{% if ledger.closing < 0 %} (advance with us){% endif %}</td><td class="num">{{ ledger.debit|floatformat:2 }}</td><td class="num">{{ ledger.credit|floatformat:2 }}</td><td class="num">{{ ledger.closing|floatformat:2 }}</td></tr></tfoot></table>
+<p class="muted">A positive balance is the amount due to {{ company.legal_name }}. Please contact us within 15 days if anything here does not match your records.</p>
+</body></html>

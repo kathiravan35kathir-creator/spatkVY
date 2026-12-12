@@ -1,0 +1,3162 @@
+openapi: 3.0.3
+info:
+  title: SparkVy API
+  version: 1.0.0
+  description: Staff API used by the SparkVy desktop app. Every call needs a Bearer
+    access token from /api/v1/auth/.
+paths:
+  /api/v1/auth/login/:
+    post:
+      operationId: auth_login
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResult'
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/otp/:
+    post:
+      operationId: auth_otp
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OTPRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OTPRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+          description: ''
+  /api/v1/auth/pin/forget/:
+    post:
+      operationId: auth_pin_forget
+      description: Stop PIN sign-in on this computer (sign in as someone else, or
+        "forget this computer").
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PinForgetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PinForgetRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/pin/login/:
+    post:
+      operationId: auth_pin_login
+      description: Open the desktop app with the PIN on a computer that was set up
+        after a full sign-in.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PinLoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PinLoginRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+          description: ''
+  /api/v1/auth/pin/setup/:
+    post:
+      operationId: auth_pin_setup
+      description: 'After a full sign-in: give this computer a PIN. The returned credential
+        must be stored protected on the computer.'
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PinSetupRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PinSetupRequest'
+        required: true
+      security:
+      - bearer: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PinDevice'
+          description: ''
+  /api/v1/auth/refresh/:
+    post:
+      operationId: auth_refresh
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+          description: ''
+  /api/v1/clients/:
+    get:
+      operationId: clients_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Name, phone, email or GSTIN
+      tags:
+      - clients
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedClientListList'
+          description: ''
+    post:
+      operationId: clients_create
+      tags:
+      - clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClientRequest'
+        required: true
+      security:
+      - bearer: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+          description: ''
+  /api/v1/clients/{id}/:
+    get:
+      operationId: clients_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - clients
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+          description: ''
+    put:
+      operationId: clients_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClientRequest'
+        required: true
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+          description: ''
+    patch:
+      operationId: clients_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedClientRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedClientRequest'
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+          description: ''
+  /api/v1/clients/{id}/contacts/:
+    get:
+      operationId: clients_contacts_list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - clients
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Contact'
+          description: ''
+    post:
+      operationId: clients_contacts_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContactRequest'
+        required: true
+      security:
+      - bearer: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact'
+          description: ''
+  /api/v1/clients/{id}/ledger/:
+    get:
+      operationId: clients_ledger_retrieve
+      parameters:
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - clients
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/dashboard/lab/:
+    get:
+      operationId: dashboard_lab_retrieve
+      tags:
+      - dashboard
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabDashboard'
+          description: ''
+  /api/v1/dashboard/live/:
+    get:
+      operationId: dashboard_live_retrieve
+      description: Samples in the lab with their stage, and the latest stage changes.
+        The desktop dashboard polls it.
+      tags:
+      - dashboard
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiveFeed'
+          description: ''
+  /api/v1/files/{id}/link/:
+    get:
+      operationId: files_link_retrieve
+      description: Short-lived signed URL for a stored file (report, raw data, slip).
+        Customer files need the matching view permission.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - files
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileLinkResult'
+          description: ''
+  /api/v1/form-links/:
+    post:
+      operationId: form_links_create
+      tags:
+      - samples
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FormLinkRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FormLinkRequest'
+        required: true
+      security:
+      - bearer: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FormLinkResult'
+          description: ''
+  /api/v1/lookups/:
+    get:
+      operationId: lookups_retrieve
+      tags:
+      - session
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lookups'
+          description: ''
+  /api/v1/me/:
+    get:
+      operationId: me_retrieve
+      tags:
+      - session
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/v1/requests/:
+    get:
+      operationId: requests_list
+      parameters:
+      - in: query
+        name: customer
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - requests
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRequestListList'
+          description: ''
+  /api/v1/requests/{id}/:
+    get:
+      operationId: requests_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - requests
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestDetail'
+          description: ''
+  /api/v1/requests/register/:
+    post:
+      operationId: requests_register_create
+      description: 'Counter registration: creates the request, samples and test jobs
+        exactly as a submitted form link does.'
+      tags:
+      - samples
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      security:
+      - bearer: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestDetail'
+          description: ''
+  /api/v1/samples/:
+    get:
+      operationId: samples_list
+      parameters:
+      - in: query
+        name: in_lab
+        schema:
+          type: string
+        description: 1 = received with open tests
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: received
+        schema:
+          type: string
+        description: 0 = not yet received, 1 = received
+      tags:
+      - samples
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSampleList'
+          description: ''
+  /api/v1/samples/{id}/:
+    get:
+      operationId: samples_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - samples
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sample'
+          description: ''
+  /api/v1/samples/{id}/receive/:
+    post:
+      operationId: samples_receive_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - samples
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReceiveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReceiveRequest'
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sample'
+          description: ''
+  /api/v1/samples/by-code/{code}/:
+    get:
+      operationId: samples_by_code_retrieve
+      description: 'Barcode scanner: a sample code or a job code opens the right record.'
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - samples
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScanResult'
+          description: ''
+  /api/v1/sync/:
+    get:
+      operationId: sync_retrieve
+      description: Master data changed since a time, for the desktop's local SQLite
+        search cache.
+      parameters:
+      - in: query
+        name: since
+        schema:
+          type: string
+          format: date-time
+      tags:
+      - session
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sync'
+          description: ''
+  /api/v1/test-types/:
+    get:
+      operationId: test_types_list
+      parameters:
+      - in: query
+        name: all
+        schema:
+          type: string
+        description: 1 = include inactive and unpublished
+      tags:
+      - test-types
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TestType'
+          description: ''
+  /api/v1/test-types/{id}/:
+    get:
+      operationId: test_types_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - test-types
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestType'
+          description: ''
+  /api/v1/tests/:
+    get:
+      operationId: tests_list
+      parameters:
+      - in: query
+        name: assigned_to
+        schema:
+          type: integer
+      - in: query
+        name: customer
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: mine
+        schema:
+          type: string
+        description: 1 = assigned to me
+      - in: query
+        name: overdue
+        schema:
+          type: string
+        description: 1 = overdue only
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: priority
+        schema:
+          type: string
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+        description: A status value, or open
+      - in: query
+        name: test_type
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - tests
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedJobListList'
+          description: ''
+  /api/v1/tests/{id}/:
+    get:
+      operationId: tests_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tests
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDetail'
+          description: ''
+  /api/v1/tests/{id}/assign/:
+    post:
+      operationId: tests_assign_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AssignRequest'
+        required: true
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDetail'
+          description: ''
+  /api/v1/tests/{id}/files/:
+    post:
+      operationId: tests_files_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tests
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AttachmentUploadRequest'
+        required: true
+      security:
+      - bearer: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDetail'
+          description: ''
+  /api/v1/tests/{id}/results/:
+    put:
+      operationId: tests_results_update
+      description: 'JSON {values: {...}, lab_notes} or multipart with field keys (files
+        for file fields).'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDetail'
+          description: ''
+  /api/v1/tests/{id}/status/:
+    post:
+      operationId: tests_status_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatusChangeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StatusChangeRequest'
+        required: true
+      security:
+      - bearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDetail'
+          description: ''
+components:
+  schemas:
+    ApplicantCategoryEnum:
+      enum:
+      - academy
+      - industry
+      type: string
+      description: |-
+        * `academy` - Academy
+        * `industry` - Industry
+    AssignRequest:
+      type: object
+      properties:
+        assigned_to:
+          type: integer
+          nullable: true
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+      required:
+      - assigned_to
+    Attachment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        file_id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/AttachmentKindEnum'
+        name:
+          type: string
+          readOnly: true
+        size:
+          type: integer
+          readOnly: true
+        visible_to_customer:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - file_id
+      - id
+      - name
+      - size
+    AttachmentKindEnum:
+      enum:
+      - raw_data
+      - photo
+      - report
+      type: string
+      description: |-
+        * `raw_data` - Raw data / result file
+        * `photo` - Photo
+        * `report` - Final report
+    AttachmentUploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+        visible_to_customer:
+          type: boolean
+          default: false
+      required:
+      - file
+    AudienceEnum:
+      enum:
+      - intake
+      - result
+      type: string
+      description: |-
+        * `intake` - intake
+        * `result` - result
+    BlankEnum:
+      enum:
+      - ''
+    Choice:
+      type: object
+      properties:
+        value:
+          type: string
+        label:
+          type: string
+      required:
+      - label
+      - value
+    Client:
+      type: object
+      description: '`version` lets the desktop send If-Match on PATCH so two people
+        cannot silently overwrite each other.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        version:
+          type: string
+          readOnly: true
+        party_code:
+          type: string
+          readOnly: true
+        party_name:
+          type: string
+          maxLength: 180
+        party_type:
+          $ref: '#/components/schemas/PartyTypeEnum'
+        customer_category:
+          allOf:
+          - $ref: '#/components/schemas/ApplicantCategoryEnum'
+          description: |-
+            Decides Academy or Industry pricing
+
+            * `academy` - Academy
+            * `industry` - Industry
+        phone_number:
+          type: string
+          pattern: ^[6-9][0-9]{9}$
+          maxLength: 10
+        alternate_phone:
+          type: string
+          pattern: ^[6-9][0-9]{9}$
+          maxLength: 10
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        contact_person:
+          type: string
+          maxLength: 120
+        company_name:
+          type: string
+          maxLength: 180
+        gst_registered:
+          type: boolean
+        gst_number:
+          type: string
+          pattern: ^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$
+          maxLength: 15
+        pan_number:
+          type: string
+          pattern: ^[A-Z]{5}[0-9]{4}[A-Z]$
+          maxLength: 10
+        state_code:
+          title: State (GST)
+          description: |-
+            Place of supply. Taken from the GSTIN, or from the billing state
+
+            * `` - Select state…
+            * `01` - 01 - Jammu and Kashmir
+            * `02` - 02 - Himachal Pradesh
+            * `03` - 03 - Punjab
+            * `04` - 04 - Chandigarh
+            * `05` - 05 - Uttarakhand
+            * `06` - 06 - Haryana
+            * `07` - 07 - Delhi
+            * `08` - 08 - Rajasthan
+            * `09` - 09 - Uttar Pradesh
+            * `10` - 10 - Bihar
+            * `11` - 11 - Sikkim
+            * `12` - 12 - Arunachal Pradesh
+            * `13` - 13 - Nagaland
+            * `14` - 14 - Manipur
+            * `15` - 15 - Mizoram
+            * `16` - 16 - Tripura
+            * `17` - 17 - Meghalaya
+            * `18` - 18 - Assam
+            * `19` - 19 - West Bengal
+            * `20` - 20 - Jharkhand
+            * `21` - 21 - Odisha
+            * `22` - 22 - Chhattisgarh
+            * `23` - 23 - Madhya Pradesh
+            * `24` - 24 - Gujarat
+            * `26` - 26 - Dadra and Nagar Haveli and Daman and Diu
+            * `27` - 27 - Maharashtra
+            * `29` - 29 - Karnataka
+            * `30` - 30 - Goa
+            * `31` - 31 - Lakshadweep
+            * `32` - 32 - Kerala
+            * `33` - 33 - Tamil Nadu
+            * `34` - 34 - Puducherry
+            * `35` - 35 - Andaman and Nicobar Islands
+            * `36` - 36 - Telangana
+            * `37` - 37 - Andhra Pradesh
+            * `38` - 38 - Ladakh
+            * `97` - 97 - Other Territory
+          oneOf:
+          - $ref: '#/components/schemas/StateCodeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        billing_address_line_1:
+          type: string
+          maxLength: 220
+        billing_address_line_2:
+          type: string
+          maxLength: 220
+        billing_city:
+          type: string
+          maxLength: 100
+        billing_state:
+          type: string
+          maxLength: 100
+        billing_pincode:
+          type: string
+          maxLength: 6
+        credit_limit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        credit_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+          description: Blank = company default
+        notes:
+          type: string
+        is_active:
+          type: boolean
+        full_billing_address:
+          type: string
+          readOnly: true
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Contact'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - contacts
+      - created_at
+      - full_billing_address
+      - id
+      - party_code
+      - party_name
+      - phone_number
+      - updated_at
+      - version
+    ClientList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        party_code:
+          type: string
+          maxLength: 24
+        party_name:
+          type: string
+          maxLength: 180
+        customer_category:
+          allOf:
+          - $ref: '#/components/schemas/ApplicantCategoryEnum'
+          description: |-
+            Decides Academy or Industry pricing
+
+            * `academy` - Academy
+            * `industry` - Industry
+        phone_number:
+          type: string
+          pattern: ^[6-9][0-9]{9}$
+          maxLength: 10
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        gst_number:
+          type: string
+          pattern: ^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$
+          maxLength: 15
+        state_code:
+          title: State (GST)
+          description: |-
+            Place of supply. Taken from the GSTIN, or from the billing state
+
+            * `` - Select state…
+            * `01` - 01 - Jammu and Kashmir
+            * `02` - 02 - Himachal Pradesh
+            * `03` - 03 - Punjab
+            * `04` - 04 - Chandigarh
+            * `05` - 05 - Uttarakhand
+            * `06` - 06 - Haryana
+            * `07` - 07 - Delhi
+            * `08` - 08 - Rajasthan
+            * `09` - 09 - Uttar Pradesh
+            * `10` - 10 - Bihar
+            * `11` - 11 - Sikkim
+            * `12` - 12 - Arunachal Pradesh
+            * `13` - 13 - Nagaland
+            * `14` - 14 - Manipur
+            * `15` - 15 - Mizoram
+            * `16` - 16 - Tripura
+            * `17` - 17 - Meghalaya
+            * `18` - 18 - Assam
+            * `19` - 19 - West Bengal
+            * `20` - 20 - Jharkhand
+            * `21` - 21 - Odisha
+            * `22` - 22 - Chhattisgarh
+            * `23` - 23 - Madhya Pradesh
+            * `24` - 24 - Gujarat
+            * `26` - 26 - Dadra and Nagar Haveli and Daman and Diu
+            * `27` - 27 - Maharashtra
+            * `29` - 29 - Karnataka
+            * `30` - 30 - Goa
+            * `31` - 31 - Lakshadweep
+            * `32` - 32 - Kerala
+            * `33` - 33 - Tamil Nadu
+            * `34` - 34 - Puducherry
+            * `35` - 35 - Andaman and Nicobar Islands
+            * `36` - 36 - Telangana
+            * `37` - 37 - Andhra Pradesh
+            * `38` - 38 - Ladakh
+            * `97` - 97 - Other Territory
+          oneOf:
+          - $ref: '#/components/schemas/StateCodeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        billing_city:
+          type: string
+          maxLength: 100
+        is_active:
+          type: boolean
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - party_name
+      - phone_number
+      - updated_at
+    ClientRequest:
+      type: object
+      description: '`version` lets the desktop send If-Match on PATCH so two people
+        cannot silently overwrite each other.'
+      properties:
+        party_name:
+          type: string
+          minLength: 1
+          maxLength: 180
+        party_type:
+          $ref: '#/components/schemas/PartyTypeEnum'
+        customer_category:
+          allOf:
+          - $ref: '#/components/schemas/ApplicantCategoryEnum'
+          description: |-
+            Decides Academy or Industry pricing
+
+            * `academy` - Academy
+            * `industry` - Industry
+        phone_number:
+          type: string
+          minLength: 1
+          pattern: ^[6-9][0-9]{9}$
+          maxLength: 10
+        alternate_phone:
+          type: string
+          pattern: ^[6-9][0-9]{9}$
+          maxLength: 10
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        contact_person:
+          type: string
+          maxLength: 120
+        company_name:
+          type: string
+          maxLength: 180
+        gst_registered:
+          type: boolean
+        gst_number:
+          type: string
+          pattern: ^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$
+          maxLength: 15
+        pan_number:
+          type: string
+          pattern: ^[A-Z]{5}[0-9]{4}[A-Z]$
+          maxLength: 10
+        state_code:
+          title: State (GST)
+          description: |-
+            Place of supply. Taken from the GSTIN, or from the billing state
+
+            * `` - Select state…
+            * `01` - 01 - Jammu and Kashmir
+            * `02` - 02 - Himachal Pradesh
+            * `03` - 03 - Punjab
+            * `04` - 04 - Chandigarh
+            * `05` - 05 - Uttarakhand
+            * `06` - 06 - Haryana
+            * `07` - 07 - Delhi
+            * `08` - 08 - Rajasthan
+            * `09` - 09 - Uttar Pradesh
+            * `10` - 10 - Bihar
+            * `11` - 11 - Sikkim
+            * `12` - 12 - Arunachal Pradesh
+            * `13` - 13 - Nagaland
+            * `14` - 14 - Manipur
+            * `15` - 15 - Mizoram
+            * `16` - 16 - Tripura
+            * `17` - 17 - Meghalaya
+            * `18` - 18 - Assam
+            * `19` - 19 - West Bengal
+            * `20` - 20 - Jharkhand
+            * `21` - 21 - Odisha
+            * `22` - 22 - Chhattisgarh
+            * `23` - 23 - Madhya Pradesh
+            * `24` - 24 - Gujarat
+            * `26` - 26 - Dadra and Nagar Haveli and Daman and Diu
+            * `27` - 27 - Maharashtra
+            * `29` - 29 - Karnataka
+            * `30` - 30 - Goa
+            * `31` - 31 - Lakshadweep
+            * `32` - 32 - Kerala
+            * `33` - 33 - Tamil Nadu
+            * `34` - 34 - Puducherry
+            * `35` - 35 - Andaman and Nicobar Islands
+            * `36` - 36 - Telangana
+            * `37` - 37 - Andhra Pradesh
+            * `38` - 38 - Ladakh
+            * `97` - 97 - Other Territory
+          oneOf:
+          - $ref: '#/components/schemas/StateCodeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        billing_address_line_1:
+          type: string
+          maxLength: 220
+        billing_address_line_2:
+          type: string
+          maxLength: 220
+        billing_city:
+          type: string
+          maxLength: 100
+        billing_state:
+          type: string
+          maxLength: 100
+        billing_pincode:
+          type: string
+          maxLength: 6
+        credit_limit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        credit_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+          description: Blank = company default
+        notes:
+          type: string
+        is_active:
+          type: boolean
+      required:
+      - party_name
+      - phone_number
+    CompanyInfo:
+      type: object
+      properties:
+        name:
+          type: string
+        short_name:
+          type: string
+        state_code:
+          type: string
+        gstin:
+          type: string
+        sample_prefix:
+          type: string
+      required:
+      - gstin
+      - name
+      - sample_prefix
+      - short_name
+      - state_code
+    Contact:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        mobile:
+          type: string
+          pattern: ^[6-9][0-9]{9}$
+          maxLength: 10
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        designation:
+          type: string
+          maxLength: 120
+        department:
+          type: string
+          title: Department / school
+          maxLength: 150
+        whatsapp:
+          type: string
+          title: WhatsApp no.
+          pattern: ^[6-9][0-9]{9}$
+          maxLength: 10
+        is_primary:
+          type: boolean
+      required:
+      - id
+      - mobile
+      - name
+    ContactRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        mobile:
+          type: string
+          minLength: 1
+          pattern: ^[6-9][0-9]{9}$
+          maxLength: 10
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        designation:
+          type: string
+          maxLength: 120
+        department:
+          type: string
+          title: Department / school
+          maxLength: 150
+        whatsapp:
+          type: string
+          title: WhatsApp no.
+          pattern: ^[6-9][0-9]{9}$
+          maxLength: 10
+        is_primary:
+          type: boolean
+      required:
+      - mobile
+      - name
+    DashboardCounts:
+      type: object
+      properties:
+        pending:
+          type: integer
+        awaiting_sample:
+          type: integer
+        in_testing:
+          type: integer
+        on_hold:
+          type: integer
+        completed:
+          type: integer
+        report_uploaded:
+          type: integer
+        overdue:
+          type: integer
+        due_today:
+          type: integer
+        materials_in_lab:
+          type: integer
+        submitted_today:
+          type: integer
+      required:
+      - awaiting_sample
+      - completed
+      - due_today
+      - in_testing
+      - materials_in_lab
+      - on_hold
+      - overdue
+      - pending
+      - report_uploaded
+      - submitted_today
+    FieldSpec:
+      type: object
+      description: One field of a test form (forms_builder TestField.as_spec).
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        help_text:
+          type: string
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        audience:
+          $ref: '#/components/schemas/AudienceEnum'
+        required:
+          type: boolean
+        options:
+          type: array
+          items:
+            type: string
+        unit:
+          type: string
+        min:
+          type: string
+          nullable: true
+        max:
+          type: string
+          nullable: true
+        max_file_mb:
+          type: integer
+          nullable: true
+        allowed_extensions:
+          type: array
+          items:
+            type: string
+      required:
+      - audience
+      - help_text
+      - key
+      - label
+      - max
+      - min
+      - options
+      - required
+      - type
+      - unit
+    FileLinkResult:
+      type: object
+      properties:
+        url:
+          type: string
+        name:
+          type: string
+        content_type:
+          type: string
+        size:
+          type: integer
+      required:
+      - content_type
+      - name
+      - size
+      - url
+    FormLinkRequest:
+      type: object
+      properties:
+        customer:
+          type: string
+          format: uuid
+        contact:
+          type: string
+          format: uuid
+        test_types:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+        hours:
+          type: integer
+          maximum: 720
+          minimum: 1
+        send:
+          type: boolean
+          default: true
+      required:
+      - contact
+      - customer
+      - test_types
+    FormLinkResult:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        sent:
+          type: boolean
+      required:
+      - expires_at
+      - id
+      - sent
+      - url
+    JobDetail:
+      type: object
+      description: '`version` lets the desktop send If-Match on PATCH so two people
+        cannot silently overwrite each other.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        job_code:
+          type: string
+          maxLength: 30
+        test_name:
+          type: string
+          maxLength: 150
+        status:
+          $ref: '#/components/schemas/TestStatusEnum'
+        status_label:
+          type: string
+          readOnly: true
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        sample_code:
+          type: string
+          readOnly: true
+        material:
+          type: string
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        request_no:
+          type: string
+          readOnly: true
+        assigned_to:
+          type: string
+          readOnly: true
+          default: ''
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        is_overdue:
+          type: boolean
+          readOnly: true
+        received_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        version:
+          type: string
+          readOnly: true
+        test_type:
+          type: string
+          format: uuid
+        test_type_version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        intake_data: {}
+        result_data: {}
+        lab_notes:
+          type: string
+        intake_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldSpec'
+          readOnly: true
+        result_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldSpec'
+          readOnly: true
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatusLog'
+          readOnly: true
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attachment'
+          readOnly: true
+        next_actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/NextAction'
+          readOnly: true
+        report_file_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+      required:
+      - assigned_to
+      - attachments
+      - customer_name
+      - history
+      - id
+      - intake_fields
+      - is_overdue
+      - job_code
+      - material
+      - next_actions
+      - received_at
+      - report_file_id
+      - request_no
+      - result_fields
+      - sample_code
+      - status_label
+      - test_name
+      - test_type
+      - test_type_version
+      - updated_at
+      - version
+    JobList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        job_code:
+          type: string
+          maxLength: 30
+        test_name:
+          type: string
+          maxLength: 150
+        status:
+          $ref: '#/components/schemas/TestStatusEnum'
+        status_label:
+          type: string
+          readOnly: true
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        sample_code:
+          type: string
+          readOnly: true
+        material:
+          type: string
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        request_no:
+          type: string
+          readOnly: true
+        assigned_to:
+          type: string
+          readOnly: true
+          default: ''
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        is_overdue:
+          type: boolean
+          readOnly: true
+        received_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - assigned_to
+      - customer_name
+      - id
+      - is_overdue
+      - job_code
+      - material
+      - received_at
+      - request_no
+      - sample_code
+      - status_label
+      - test_name
+      - updated_at
+    LabDashboard:
+      type: object
+      properties:
+        counts:
+          $ref: '#/components/schemas/DashboardCounts'
+        workload:
+          type: array
+          items:
+            $ref: '#/components/schemas/Workload'
+        overdue:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobList'
+      required:
+      - counts
+      - overdue
+      - workload
+    LabelTemplate:
+      type: object
+      description: The default sample-label template (Settings → Templates), so desktop
+        labels match the web.
+      properties:
+        name:
+          type: string
+        label_size:
+          type: string
+          description: 50x25, 38x25, 100x50 or a4
+        width_mm:
+          type: integer
+        height_mm:
+          type: integer
+        show_customer:
+          type: boolean
+        show_material:
+          type: boolean
+        show_tests:
+          type: boolean
+        show_date:
+          type: boolean
+      required:
+      - height_mm
+      - label_size
+      - name
+      - show_customer
+      - show_date
+      - show_material
+      - show_tests
+      - width_mm
+    LiveEvent:
+      type: object
+      properties:
+        at:
+          type: string
+          format: date-time
+        sample_code:
+          type: string
+        job_id:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          type: string
+        text:
+          type: string
+        by:
+          type: string
+        note:
+          type: string
+      required:
+      - at
+      - by
+      - job_id
+      - note
+      - sample_code
+      - status
+      - text
+    LiveFeed:
+      type: object
+      properties:
+        stages:
+          type: array
+          items:
+            type: string
+        samples:
+          type: array
+          items:
+            $ref: '#/components/schemas/LiveSample'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/LiveEvent'
+      required:
+      - events
+      - samples
+      - stages
+    LiveSample:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        sample_code:
+          type: string
+        customer_name:
+          type: string
+        material:
+          type: string
+        stage_index:
+          type: integer
+          description: 0 Submitted, 1 Received, 2 Testing, 3 Report due, 4 Report
+            ready
+        stage:
+          type: string
+        last_activity:
+          type: string
+          format: date-time
+          nullable: true
+        tests:
+          type: array
+          items:
+            $ref: '#/components/schemas/LiveTest'
+      required:
+      - customer_name
+      - id
+      - last_activity
+      - material
+      - sample_code
+      - stage
+      - stage_index
+      - tests
+    LiveTest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        job_code:
+          type: string
+        test_name:
+          type: string
+        status:
+          type: string
+        status_label:
+          type: string
+      required:
+      - id
+      - job_code
+      - status
+      - status_label
+      - test_name
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 150
+        password:
+          type: string
+          minLength: 1
+          maxLength: 256
+      required:
+      - password
+      - username
+    LoginResult:
+      type: object
+      properties:
+        otp_required:
+          type: boolean
+        challenge:
+          type: string
+        access:
+          type: string
+        refresh:
+          type: string
+        expires_in:
+          type: integer
+      required:
+      - otp_required
+    Lookups:
+      type: object
+      properties:
+        label_template:
+          $ref: '#/components/schemas/LabelTemplate'
+        states:
+          type: array
+          items:
+            $ref: '#/components/schemas/State'
+        gst_rates:
+          type: array
+          items:
+            type: string
+        test_statuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/Choice'
+        priorities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Choice'
+        customer_categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/Choice'
+        units:
+          type: array
+          items:
+            $ref: '#/components/schemas/Choice'
+        staff:
+          type: array
+          items:
+            $ref: '#/components/schemas/Staff'
+      required:
+      - customer_categories
+      - gst_rates
+      - label_template
+      - priorities
+      - staff
+      - states
+      - test_statuses
+      - units
+    MaterialRequest:
+      type: object
+      properties:
+        material:
+          type: string
+          minLength: 1
+          maxLength: 150
+        description:
+          type: string
+          default: ''
+          maxLength: 2000
+        quantity:
+          type: string
+          default: ''
+          maxLength: 60
+        nature:
+          type: string
+          default: ''
+          maxLength: 10
+        elements_present:
+          type: string
+          default: ''
+          maxLength: 200
+        safety_info:
+          type: string
+          default: ''
+          maxLength: 1000
+        tests:
+          type: array
+          items:
+            $ref: '#/components/schemas/TestRequestRequest'
+      required:
+      - material
+      - tests
+    Me:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          nullable: true
+        modules:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          description: '{module: [actions the user may do]}, e.g. {"tests": ["view",
+            "edit"]}'
+        company:
+          $ref: '#/components/schemas/CompanyInfo'
+        server_time:
+          type: string
+          format: date-time
+      required:
+      - company
+      - email
+      - id
+      - modules
+      - name
+      - role
+      - server_time
+      - username
+    NatureEnum:
+      enum:
+      - powder
+      - film
+      - liquid
+      - pellet
+      - other
+      type: string
+      description: |-
+        * `powder` - Powder
+        * `film` - Film
+        * `liquid` - Liquid
+        * `pellet` - Pellet
+        * `other` - Other
+    NextAction:
+      type: object
+      properties:
+        status:
+          type: string
+        label:
+          type: string
+        note_required:
+          type: boolean
+      required:
+      - label
+      - note_required
+      - status
+    OTPRequest:
+      type: object
+      properties:
+        challenge:
+          type: string
+          minLength: 1
+          maxLength: 500
+        code:
+          type: string
+          minLength: 1
+          maxLength: 16
+      required:
+      - challenge
+      - code
+    PaginatedClientListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientList'
+    PaginatedJobListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobList'
+    PaginatedRequestListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequestList'
+    PaginatedSampleList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sample'
+    PartyTypeEnum:
+      enum:
+      - customer
+      - supplier
+      - both
+      type: string
+      description: |-
+        * `customer` - Customer
+        * `supplier` - Supplier
+        * `both` - Customer & Supplier
+    PatchedClientRequest:
+      type: object
+      description: '`version` lets the desktop send If-Match on PATCH so two people
+        cannot silently overwrite each other.'
+      properties:
+        party_name:
+          type: string
+          minLength: 1
+          maxLength: 180
+        party_type:
+          $ref: '#/components/schemas/PartyTypeEnum'
+        customer_category:
+          allOf:
+          - $ref: '#/components/schemas/ApplicantCategoryEnum'
+          description: |-
+            Decides Academy or Industry pricing
+
+            * `academy` - Academy
+            * `industry` - Industry
+        phone_number:
+          type: string
+          minLength: 1
+          pattern: ^[6-9][0-9]{9}$
+          maxLength: 10
+        alternate_phone:
+          type: string
+          pattern: ^[6-9][0-9]{9}$
+          maxLength: 10
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        contact_person:
+          type: string
+          maxLength: 120
+        company_name:
+          type: string
+          maxLength: 180
+        gst_registered:
+          type: boolean
+        gst_number:
+          type: string
+          pattern: ^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$
+          maxLength: 15
+        pan_number:
+          type: string
+          pattern: ^[A-Z]{5}[0-9]{4}[A-Z]$
+          maxLength: 10
+        state_code:
+          title: State (GST)
+          description: |-
+            Place of supply. Taken from the GSTIN, or from the billing state
+
+            * `` - Select state…
+            * `01` - 01 - Jammu and Kashmir
+            * `02` - 02 - Himachal Pradesh
+            * `03` - 03 - Punjab
+            * `04` - 04 - Chandigarh
+            * `05` - 05 - Uttarakhand
+            * `06` - 06 - Haryana
+            * `07` - 07 - Delhi
+            * `08` - 08 - Rajasthan
+            * `09` - 09 - Uttar Pradesh
+            * `10` - 10 - Bihar
+            * `11` - 11 - Sikkim
+            * `12` - 12 - Arunachal Pradesh
+            * `13` - 13 - Nagaland
+            * `14` - 14 - Manipur
+            * `15` - 15 - Mizoram
+            * `16` - 16 - Tripura
+            * `17` - 17 - Meghalaya
+            * `18` - 18 - Assam
+            * `19` - 19 - West Bengal
+            * `20` - 20 - Jharkhand
+            * `21` - 21 - Odisha
+            * `22` - 22 - Chhattisgarh
+            * `23` - 23 - Madhya Pradesh
+            * `24` - 24 - Gujarat
+            * `26` - 26 - Dadra and Nagar Haveli and Daman and Diu
+            * `27` - 27 - Maharashtra
+            * `29` - 29 - Karnataka
+            * `30` - 30 - Goa
+            * `31` - 31 - Lakshadweep
+            * `32` - 32 - Kerala
+            * `33` - 33 - Tamil Nadu
+            * `34` - 34 - Puducherry
+            * `35` - 35 - Andaman and Nicobar Islands
+            * `36` - 36 - Telangana
+            * `37` - 37 - Andhra Pradesh
+            * `38` - 38 - Ladakh
+            * `97` - 97 - Other Territory
+          oneOf:
+          - $ref: '#/components/schemas/StateCodeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        billing_address_line_1:
+          type: string
+          maxLength: 220
+        billing_address_line_2:
+          type: string
+          maxLength: 220
+        billing_city:
+          type: string
+          maxLength: 100
+        billing_state:
+          type: string
+          maxLength: 100
+        billing_pincode:
+          type: string
+          maxLength: 6
+        credit_limit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        credit_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+          description: Blank = company default
+        notes:
+          type: string
+        is_active:
+          type: boolean
+    PinDevice:
+      type: object
+      properties:
+        device:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - device
+      - expires_at
+    PinForgetRequest:
+      type: object
+      properties:
+        device:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - device
+    PinLoginRequest:
+      type: object
+      properties:
+        device:
+          type: string
+          minLength: 1
+          description: The device credential returned by pin/setup
+          maxLength: 200
+        pin:
+          type: string
+          minLength: 1
+          maxLength: 6
+      required:
+      - device
+      - pin
+    PinSetupRequest:
+      type: object
+      properties:
+        pin:
+          type: string
+          minLength: 4
+          maxLength: 6
+        label:
+          type: string
+          description: Computer name, shown in the device list
+          maxLength: 120
+      required:
+      - pin
+    PriorityEnum:
+      enum:
+      - normal
+      - urgent
+      type: string
+      description: |-
+        * `normal` - Normal
+        * `urgent` - Urgent
+    ReceiveRequest:
+      type: object
+      properties:
+        condition:
+          type: string
+          default: ''
+          maxLength: 200
+        location:
+          type: string
+          default: ''
+          maxLength: 80
+    RefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    RegisterApplicantCategoryEnum:
+      enum:
+      - academy
+      - industry
+      type: string
+      description: |-
+        * `academy` - academy
+        * `industry` - industry
+    RegisterRequest:
+      type: object
+      description: Staff registers samples at the counter (same result as the customer
+        filling the form link).
+      properties:
+        customer:
+          type: string
+          format: uuid
+        contact:
+          type: string
+          format: uuid
+        customer_reference:
+          type: string
+          default: ''
+          maxLength: 120
+        notes:
+          type: string
+          default: ''
+          maxLength: 2000
+        applicant_category:
+          description: |-
+            Blank = use the client's own category
+
+            * `academy` - academy
+            * `industry` - industry
+          oneOf:
+          - $ref: '#/components/schemas/RegisterApplicantCategoryEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        receive_now:
+          type: boolean
+          default: false
+          description: Mark every sample received immediately
+        materials:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaterialRequest'
+      required:
+      - contact
+      - customer
+      - materials
+    RequestDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        request_no:
+          type: string
+          maxLength: 24
+        customer_id:
+          type: string
+          format: uuid
+          readOnly: true
+        customer_name:
+          type: string
+          maxLength: 180
+        contact_name:
+          type: string
+          maxLength: 120
+        mobile:
+          type: string
+          maxLength: 10
+        submitted_at:
+          type: string
+          format: date-time
+        status:
+          $ref: '#/components/schemas/RequestStatusEnum'
+        status_label:
+          type: string
+          readOnly: true
+        customer_reference:
+          type: string
+          description: Customer's PO / project reference
+          maxLength: 120
+        sample_count:
+          type: integer
+          readOnly: true
+        applicant_category:
+          oneOf:
+          - $ref: '#/components/schemas/ApplicantCategoryEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        institute:
+          type: string
+          title: Institute / industry
+          maxLength: 180
+        department:
+          type: string
+          title: Department / school
+          maxLength: 150
+        designation:
+          type: string
+          maxLength: 120
+        billing_address:
+          type: string
+        notes:
+          type: string
+        payment_reference:
+          type: string
+          title: Transaction no.
+          maxLength: 60
+        payment_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          title: Amount paid (Rs)
+        payment_slip_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        payment_status:
+          type: string
+          readOnly: true
+        samples:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sample'
+          readOnly: true
+      required:
+      - contact_name
+      - customer_id
+      - customer_name
+      - id
+      - mobile
+      - payment_slip_id
+      - payment_status
+      - request_no
+      - sample_count
+      - samples
+      - status_label
+    RequestList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        request_no:
+          type: string
+          maxLength: 24
+        customer_id:
+          type: string
+          format: uuid
+          readOnly: true
+        customer_name:
+          type: string
+          maxLength: 180
+        contact_name:
+          type: string
+          maxLength: 120
+        mobile:
+          type: string
+          maxLength: 10
+        submitted_at:
+          type: string
+          format: date-time
+        status:
+          $ref: '#/components/schemas/RequestStatusEnum'
+        status_label:
+          type: string
+          readOnly: true
+        customer_reference:
+          type: string
+          description: Customer's PO / project reference
+          maxLength: 120
+        sample_count:
+          type: integer
+          readOnly: true
+        applicant_category:
+          oneOf:
+          - $ref: '#/components/schemas/ApplicantCategoryEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+      required:
+      - contact_name
+      - customer_id
+      - customer_name
+      - id
+      - mobile
+      - request_no
+      - sample_count
+      - status_label
+    RequestStatusEnum:
+      enum:
+      - submitted
+      - partly_received
+      - received
+      - closed
+      type: string
+      description: |-
+        * `submitted` - Awaiting sample
+        * `partly_received` - Partly received
+        * `received` - Received
+        * `closed` - Closed
+    Sample:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        sample_code:
+          type: string
+          maxLength: 24
+        request_id:
+          type: string
+          format: uuid
+          readOnly: true
+        request_no:
+          type: string
+          readOnly: true
+        customer_id:
+          type: string
+          format: uuid
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        material:
+          type: string
+          maxLength: 150
+        description:
+          type: string
+        quantity:
+          type: string
+          maxLength: 60
+        nature:
+          title: Nature of sample
+          oneOf:
+          - $ref: '#/components/schemas/NatureEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        elements_present:
+          type: string
+          description: e.g. Mg, Ti, S
+          maxLength: 200
+        safety_info:
+          type: string
+          title: Safety information
+          description: Toxic, flammable, air/moisture sensitive, storage needs
+        received_at:
+          type: string
+          format: date-time
+          nullable: true
+        received_by:
+          type: string
+          readOnly: true
+          default: ''
+        condition_on_receipt:
+          type: string
+          maxLength: 200
+        storage_location:
+          type: string
+          maxLength: 80
+        qr_payload:
+          type: string
+          readOnly: true
+        jobs:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobList'
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - customer_id
+      - customer_name
+      - id
+      - jobs
+      - material
+      - qr_payload
+      - received_by
+      - request_id
+      - request_no
+      - sample_code
+      - updated_at
+    ScanResult:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/ScanResultKindEnum'
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        sample_id:
+          type: string
+          format: uuid
+      required:
+      - code
+      - id
+      - kind
+    ScanResultKindEnum:
+      enum:
+      - sample
+      - test
+      - request
+      type: string
+      description: |-
+        * `sample` - sample
+        * `test` - test
+        * `request` - request
+    Staff:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        name:
+          type: string
+      required:
+      - id
+      - name
+      - username
+    State:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+      required:
+      - code
+      - name
+    StateCodeEnum:
+      enum:
+      - '01'
+      - '02'
+      - '03'
+      - '04'
+      - '05'
+      - '06'
+      - '07'
+      - 08
+      - 09
+      - '10'
+      - '11'
+      - '12'
+      - '13'
+      - '14'
+      - '15'
+      - '16'
+      - '17'
+      - '18'
+      - '19'
+      - '20'
+      - '21'
+      - '22'
+      - '23'
+      - '24'
+      - '26'
+      - '27'
+      - '29'
+      - '30'
+      - '31'
+      - '32'
+      - '33'
+      - '34'
+      - '35'
+      - '36'
+      - '37'
+      - '38'
+      - '97'
+      type: string
+      description: |-
+        * `` - Select state…
+        * `01` - 01 - Jammu and Kashmir
+        * `02` - 02 - Himachal Pradesh
+        * `03` - 03 - Punjab
+        * `04` - 04 - Chandigarh
+        * `05` - 05 - Uttarakhand
+        * `06` - 06 - Haryana
+        * `07` - 07 - Delhi
+        * `08` - 08 - Rajasthan
+        * `09` - 09 - Uttar Pradesh
+        * `10` - 10 - Bihar
+        * `11` - 11 - Sikkim
+        * `12` - 12 - Arunachal Pradesh
+        * `13` - 13 - Nagaland
+        * `14` - 14 - Manipur
+        * `15` - 15 - Mizoram
+        * `16` - 16 - Tripura
+        * `17` - 17 - Meghalaya
+        * `18` - 18 - Assam
+        * `19` - 19 - West Bengal
+        * `20` - 20 - Jharkhand
+        * `21` - 21 - Odisha
+        * `22` - 22 - Chhattisgarh
+        * `23` - 23 - Madhya Pradesh
+        * `24` - 24 - Gujarat
+        * `26` - 26 - Dadra and Nagar Haveli and Daman and Diu
+        * `27` - 27 - Maharashtra
+        * `29` - 29 - Karnataka
+        * `30` - 30 - Goa
+        * `31` - 31 - Lakshadweep
+        * `32` - 32 - Kerala
+        * `33` - 33 - Tamil Nadu
+        * `34` - 34 - Puducherry
+        * `35` - 35 - Andaman and Nicobar Islands
+        * `36` - 36 - Telangana
+        * `37` - 37 - Andhra Pradesh
+        * `38` - 38 - Ladakh
+        * `97` - 97 - Other Territory
+    StatusChangeRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/TestStatusEnum'
+        note:
+          type: string
+          default: ''
+          maxLength: 500
+        report:
+          type: string
+          format: binary
+          description: Signed report PDF, needed for report_uploaded
+      required:
+      - status
+    StatusLog:
+      type: object
+      properties:
+        old_status:
+          type: string
+          maxLength: 16
+        new_status:
+          type: string
+          maxLength: 16
+        changed_by:
+          type: string
+          readOnly: true
+          default: ''
+        note:
+          type: string
+          maxLength: 500
+        changed_at:
+          type: string
+          format: date-time
+      required:
+      - changed_by
+      - new_status
+    Sync:
+      type: object
+      properties:
+        server_time:
+          type: string
+          format: date-time
+        clients:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientList'
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncContact'
+        test_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/TestType'
+      required:
+      - server_time
+    SyncContact:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        mobile:
+          type: string
+          pattern: ^[6-9][0-9]{9}$
+          maxLength: 10
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        designation:
+          type: string
+          maxLength: 120
+        department:
+          type: string
+          title: Department / school
+          maxLength: 150
+        whatsapp:
+          type: string
+          title: WhatsApp no.
+          pattern: ^[6-9][0-9]{9}$
+          maxLength: 10
+        is_primary:
+          type: boolean
+        customer:
+          type: string
+          format: uuid
+      required:
+      - customer
+      - id
+      - mobile
+      - name
+    TestRequestRequest:
+      type: object
+      properties:
+        test_type:
+          type: string
+          format: uuid
+        values:
+          type: object
+          additionalProperties: {}
+          description: Customer-field values keyed by field key
+      required:
+      - test_type
+    TestStatusEnum:
+      enum:
+      - pending
+      - in_testing
+      - on_hold
+      - completed
+      - report_uploaded
+      - rejected
+      - cancelled
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `in_testing` - In Progress
+        * `on_hold` - On Hold
+        * `completed` - Completed
+        * `report_uploaded` - Report Ready
+        * `rejected` - Rejected
+        * `cancelled` - Cancelled
+    TestType:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          description: Short code, e.g. CV
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 150
+        material_category:
+          type: string
+          title: Study group
+          description: e.g. Electrochemical studies, Optical studies
+          maxLength: 80
+        description:
+          type: string
+          description: Shown to the customer at the top of the form
+        turnaround_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          description: Days from sample receipt to due date
+        current_version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        sac:
+          type: string
+          readOnly: true
+          default: ''
+        industry_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        academy_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        gst_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          readOnly: true
+        is_active:
+          type: boolean
+        form_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldSpec'
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - academy_rate
+      - code
+      - form_fields
+      - gst_rate
+      - id
+      - industry_rate
+      - name
+      - sac
+      - updated_at
+    TokenPair:
+      type: object
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+        expires_in:
+          type: integer
+      required:
+      - access
+      - expires_in
+      - refresh
+    TypeEnum:
+      enum:
+      - text
+      - textarea
+      - number
+      - select
+      - multiselect
+      - date
+      - checkbox
+      - file
+      type: string
+      description: |-
+        * `text` - text
+        * `textarea` - textarea
+        * `number` - number
+        * `select` - select
+        * `multiselect` - multiselect
+        * `date` - date
+        * `checkbox` - checkbox
+        * `file` - file
+    Workload:
+      type: object
+      properties:
+        username:
+          type: string
+        open:
+          type: integer
+        overdue:
+          type: integer
+      required:
+      - open
+      - overdue
+      - username
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

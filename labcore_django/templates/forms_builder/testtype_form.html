@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">FORM BUILDER</span><h1>{{ page_title }}</h1><p>Link the test to its billable item so invoices can pick up the rate, GST % and SAC automatically (Phase 2).</p></div></section>
+<form method="post" class="card form-panel" novalidate>{% csrf_token %}<div class="form-grid form-panel__body">{% for field in form %}{% include "partials/field.html" %}{% endfor %}</div><div class="form-footer"><a class="button button--secondary" href="{% if object %}{% url 'forms_builder:detail' object.pk %}{% else %}{% url 'forms_builder:index' %}{% endif %}">Cancel</a><button class="button button--primary" type="submit">Save</button></div></form>{% endblock %}

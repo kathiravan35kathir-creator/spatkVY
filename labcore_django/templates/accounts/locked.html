@@ -1,0 +1,1 @@
+{% extends "accounts/_auth_base.html" %}{% block auth %}<div class="auth-card"><div class="auth-card__heading"><h2>Sign-in locked</h2><p>Too many failed attempts. Please wait 15 minutes and try again, or ask the Owner to help.</p></div><a class="button button--secondary auth-submit" href="{% url 'accounts:login' %}">Back to sign in</a></div>{% endblock %}

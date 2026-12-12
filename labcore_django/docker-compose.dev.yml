@@ -1,0 +1,25 @@
+# Local development services only (PostgreSQL + Redis).
+# The Django processes run on the host with `python manage.py runserver`.
+#   docker compose -f docker-compose.dev.yml up -d
+name: sparkvy-dev
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-labcore}
+      POSTGRES_USER: ${DB_USER:-labcore}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-labcore-dev-only}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-labcore}"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+volumes:
+  pgdata:

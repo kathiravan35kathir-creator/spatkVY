@@ -1,0 +1,25 @@
+# Web
+Django==5.2.4
+django-environ==0.12.0
+psycopg[binary]==3.2.9
+gunicorn==23.0.0
+whitenoise==6.9.0
+# Security
+argon2-cffi==25.1.0
+django-otp==1.6.1
+django-axes==8.0.0
+# Jobs
+celery==5.5.3
+redis==6.4.0
+# Files and storage
+django-storages==1.14.6
+boto3==1.44.20
+# Documents: QR codes, Excel export, PDF (after install run: python -m playwright install chromium)
+segno==1.6.6
+openpyxl==3.1.5
+playwright==1.65.3
+djangorestframework==3.16.1
+djangorestframework-simplejwt==5.5.1
+drf-spectacular==0.28.0
+# Office-network server on Windows (run-office-server.ps1)
+waitress==3.0.2

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>{{ t.display_title }} {{ job.job_code }}</title>
+<style>
+@page { size: {{ page_size }}; margin: 14mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: {{ t.font_stack|safe }}; color: #1f2937; font-size: {% if page_size == "A5" %}8.5pt{% else %}10pt{% endif %}; line-height: 1.4; --accent: {{ t.accent_color }}; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 5px 7px; text-align: left; vertical-align: top; }
+.muted { color: #6b7280; } .small { font-size: 85%; }
+.head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; border-bottom: 2px solid var(--accent); padding-bottom: 8px; }
+.head img.logo { max-height: 56px; max-width: 160px; }
+.head h1 { margin: 0; font-size: 145%; color: var(--accent); }
+.title { text-align: right; } .title h2 { margin: 0; font-size: 150%; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); }
+.header-note { margin-top: 5px; font-size: 85%; padding: 3px 8px; border-left: 3px solid var(--accent); background: #f9fafb; }
+h3 { margin: 14px 0 5px; font-size: 95%; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 16px; }
+.grid div b { display: inline-block; min-width: 120px; color: #4b5563; font-weight: 600; }
+.results thead th { background: var(--accent); color: #fff; font-size: 90%; }
+.results td { border-bottom: 1px solid #e5e7eb; }
+.results td.value { font-weight: 600; }
+.kv td:first-child { width: 40%; color: #4b5563; }
+.kv td { border-bottom: 1px solid #f3f4f6; }
+.notes, .disclaimer, .footer { white-space: pre-line; }
+.disclaimer { margin-top: 14px; font-size: 85%; }
+.sign { margin-top: 26px; display: flex; justify-content: flex-end; text-align: right; }
+.sign img { max-height: 50px; max-width: 160px; display: block; margin-left: auto; }
+.footer { margin-top: 18px; padding-top: 6px; border-top: 1px solid #e5e7eb; font-size: 80%; color: #6b7280; text-align: center; }
+.theme-certificate .page { border: 3px double var(--accent); padding: 14px 18px; min-height: 250mm; }
+.theme-certificate .head { flex-direction: column; align-items: center; text-align: center; }
+.theme-certificate .title { text-align: center; margin-top: 8px; } .theme-certificate .title h2 { font-style: italic; text-transform: none; font-size: 190%; }
+.theme-compact h3 { margin-top: 9px; } .theme-compact .grid { grid-template-columns: 1fr 1fr 1fr; }
+</style></head>
+<body class="theme-{{ theme }}"><div class="page">
+<div class="head">
+  <div>{% if logo %}<img class="logo" src="{{ logo }}" alt="">{% endif %}<h1>{{ company.legal_name }}</h1>
+    <div class="small">{{ company.address|linebreaksbr }}</div>
+    <div class="small">{% if company.phone %}Ph: {{ company.phone }}{% endif %}{% if company.email %} · {{ company.email }}{% endif %}{% if company.website %} · {{ company.website }}{% endif %}</div>
+    {% if t.header_note %}<div class="header-note">{{ t.header_note }}</div>{% endif %}</div>
+  <div class="title"><h2>{{ t.display_title }}</h2><div><b>Report no.</b> {{ job.job_code }}</div><div><b>Date:</b> {{ issued|date:"d/m/Y" }}</div></div>
+</div>
+{% if theme == "compact" %}<h3>Results: {{ job.test_name }}</h3>
+<table class="results"><thead><tr><th>Parameter</th><th>Result</th><th>Unit</th></tr></thead><tbody>{% for label, value, unit, kind in result_rows %}<tr><td>{{ label }}</td><td class="value">{{ value|default_if_none:"—" }}</td><td>{{ unit }}</td></tr>{% empty %}<tr><td colspan="3" class="muted">No results entered yet.</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if t.show_customer %}<h3>Customer</h3><div class="grid">
+  <div><b>Name</b> {{ req.customer_name }}</div><div><b>Contact</b> {{ req.contact_name }}</div>
+  {% if req.institute %}<div><b>Institute / industry</b> {{ req.institute }}</div>{% endif %}{% if req.department %}<div><b>Department</b> {{ req.department }}</div>{% endif %}
+  <div><b>Request no.</b> {{ req.request_no }}</div>{% if req.customer_reference %}<div><b>Your reference</b> {{ req.customer_reference }}</div>{% endif %}
+</div>{% endif %}
+{% if t.show_sample %}<h3>Sample</h3><div class="grid">
+  <div><b>Sample ID</b> {{ sample.sample_code }}</div><div><b>Material</b> {{ sample.material }}</div>
+  {% if sample.nature %}<div><b>Nature</b> {{ sample.get_nature_display }}</div>{% endif %}{% if sample.quantity %}<div><b>Quantity</b> {{ sample.quantity }}</div>{% endif %}
+  {% if sample.condition_on_receipt %}<div><b>Condition on receipt</b> {{ sample.condition_on_receipt }}</div>{% endif %}
+  <div><b>Test</b> {{ job.test_name }}</div>
+</div>{% endif %}
+{% if t.show_dates %}<h3>Dates</h3><div class="grid">
+  <div><b>Received</b> {{ sample.received_at|date:"d/m/Y"|default:"—" }}</div><div><b>Testing started</b> {{ job.started_at|date:"d/m/Y"|default:"—" }}</div>
+  <div><b>Testing completed</b> {{ job.completed_at|date:"d/m/Y"|default:"—" }}</div>{% if t.show_analyst and analyst %}<div><b>Analyst</b> {{ analyst }}</div>{% endif %}
+</div>{% elif t.show_analyst and analyst %}<p><b>Analyst:</b> {{ analyst }}</p>{% endif %}
+{% if t.show_intake and intake_rows %}<h3>Details given by the customer</h3><table class="kv"><tbody>{% for label, value, unit, kind in intake_rows %}<tr><td>{{ label }}</td><td>{{ value|default_if_none:"—" }} {{ unit }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if theme != "compact" %}<h3>Results</h3>
+<table class="results"><thead><tr><th>Parameter</th><th>Result</th><th>Unit</th></tr></thead><tbody>{% for label, value, unit, kind in result_rows %}<tr><td>{{ label }}</td><td class="value">{{ value|default_if_none:"—" }}</td><td>{{ unit }}</td></tr>{% empty %}<tr><td colspan="3" class="muted">No results entered yet.</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if t.show_notes and job.lab_notes %}<h3>Remarks</h3><div class="notes">{{ job.lab_notes }}</div>{% endif %}
+{% if t.disclaimer %}<div class="disclaimer">{{ t.disclaimer }}</div>{% endif %}
+<div class="sign"><div>For <b>{{ company.legal_name }}</b>{% if signature %}<img src="{{ signature }}" alt="">{% else %}<div style="height:46px"></div>{% endif %}{% if t.signatory_name %}<div>{{ t.signatory_name }}</div>{% endif %}<div class="small">{{ t.signatory_label }}</div></div></div>
+{% if t.footer_text %}<div class="footer">{{ t.footer_text }}</div>{% endif %}
+</div></body></html>

@@ -1,0 +1,6 @@
+Dear {{ name }},
+
+The {{ test }} report for sample {{ sample_code }} is ready. View it in the customer portal:
+{{ url }}
+
+{{ company }}

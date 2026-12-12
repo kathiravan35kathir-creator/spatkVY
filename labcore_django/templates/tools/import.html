@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">IMPORT</span><h1>{{ page_title }}</h1><p>Step 1: upload. Step 2: check the rows. Step 3: confirm. Nothing is saved until you confirm.</p></div></section>
+<section class="card form-panel"><form method="post" enctype="multipart/form-data" class="form-grid form-panel__body">{% csrf_token %}
+<div class="field"><label for="import-file"><span>Excel file (.xlsx)</span></label><input id="import-file" type="file" name="file" accept=".xlsx" required></div>
+<div class="field"><a class="button button--secondary" href="{% url 'tools:import_template' kind %}">Download template</a></div>
+<div class="field field--wide"><button class="button button--primary" type="submit">Check file</button></div></form></section>
+{% if rows is not None %}<section class="card data-card section-gap"><div class="card-header"><h2>{{ counts.new }} new · {{ counts.duplicate }} already there · {{ counts.error }} with problems</h2></div>
+{% if counts.new %}<form method="post" action="{% url 'tools:import_confirm' kind %}" class="card-body">{% csrf_token %}<button class="button button--primary" type="submit">Import {{ counts.new }} new row{{ counts.new|pluralize }}</button> <span class="hint">Rows with problems and duplicates are left out. Fix them in the file and upload again.</span></form>{% endif %}
+<div class="responsive-table"><table><thead><tr><th>Row</th><th>{% if kind == "items" %}SKU{% else %}Name{% endif %}</th><th>{% if kind == "items" %}Name{% else %}Phone{% endif %}</th><th>Result</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.row }}</td><td>{% if kind == "items" %}{{ r.data.sku }}{% else %}{{ r.data.party_name }}{% endif %}</td><td>{% if kind == "items" %}{{ r.data.name }}{% else %}{{ r.data.phone_number }}{% endif %}</td>
+<td>{% if r.status == "new" %}<span class="badge doc-status-paid">New</span>{% elif r.status == "duplicate" %}<span class="badge doc-status-partly_paid">Skip</span> {{ r.message }}{% else %}<span class="badge doc-status-cancelled">Problem</span> {{ r.message }}{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section>{% endif %}{% endblock %}

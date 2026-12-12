@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">STOCK</span><h1>Godown transfer</h1><p>Move stock between your godowns, for example from the store room to the lab.</p></div></section>
+{% include "stock/_tabs.html" %}
+{% if godown_count < 2 %}<div class="alert">You have one godown. <a href="{% url 'stock:godowns' %}">Add another godown</a> to move stock between them.</div>{% elif perms.stock.adjust_stock %}
+<section class="card form-panel"><form method="post" class="form-grid form-panel__body">{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert--error field--wide">{{ form.non_field_errors }}</div>{% endif %}{% for field in form %}{% include "partials/field.html" with field=field %}{% endfor %}<div class="field field--wide"><button class="button button--primary" type="submit">Move stock</button></div></form></section>{% endif %}
+<section class="card data-card section-gap"><div class="card-header"><h2>Recent transfers</h2></div><div class="responsive-table"><table><thead><tr><th>Date</th><th>Item</th><th>To</th><th>Note</th><th class="money">Qty</th></tr></thead><tbody>
+{% for m in recent %}<tr><td>{{ m.date|date:"d/m/Y" }}</td><td>{{ m.item.name }}</td><td>{{ m.godown.name }}</td><td>{{ m.note }}</td><td class="money">{{ m.qty|floatformat:"-3" }}</td></tr>{% empty %}<tr><td colspan="5"><div class="table-empty">None yet.</div></td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}

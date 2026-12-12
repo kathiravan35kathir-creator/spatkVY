@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block content %}{% include "reports/_head.html" with lead="What SparkVy owns and owes on the chosen date. Profit to date is part of capital." %}
+<form class="list-toolbar card" method="get"><label>As on <input type="date" name="to" value="{{ upto|date:'Y-m-d' }}"></label><button class="button button--secondary" type="submit">Show</button>
+{% if r.balanced %}<span class="badge doc-status-paid">Balanced</span>{% else %}<span class="badge doc-status-cancelled">Does not balance — contact support</span>{% endif %}</form>
+<section class="detail-grid section-gap fit-tables">
+<article class="card data-card"><div class="card-header"><h2>Liabilities and capital</h2></div><div class="responsive-table"><table class="statement-table"><tbody>
+<tr class="section-row"><th colspan="2">Capital</th></tr>
+{% for row in r.capital %}<tr><td class="indent">{{ row.account.name }}</td><td class="money">{{ row.amount|floatformat:2 }}</td></tr>{% endfor %}
+<tr><td class="indent">{% if r.profit < 0 %}Loss{% else %}Profit{% endif %} to date</td><td class="money">{{ r.profit|floatformat:2 }}</td></tr>
+<tr class="subtotal"><td>Total capital</td><td class="money">{{ r.total_capital|floatformat:2 }}</td></tr>
+<tr class="section-row"><th colspan="2">Liabilities</th></tr>
+{% for row in r.liabilities %}<tr><td class="indent">{{ row.account.name }}</td><td class="money">{{ row.amount|floatformat:2 }}</td></tr>{% empty %}<tr><td class="indent hint">None</td><td></td></tr>{% endfor %}
+<tr class="subtotal"><td>Total liabilities</td><td class="money">{{ r.total_liabilities|floatformat:2 }}</td></tr></tbody>
+<tfoot><tr class="grand"><td>Total</td><td class="money">₹{{ r.total_right|floatformat:2 }}</td></tr></tfoot></table></div></article>
+<article class="card data-card"><div class="card-header"><h2>Assets</h2></div><div class="responsive-table"><table class="statement-table"><tbody>
+{% for row in r.assets %}<tr><td class="indent">{{ row.account.name }}</td><td class="money {% if row.amount < 0 %}overdue{% endif %}">{{ row.amount|floatformat:2 }}</td></tr>{% empty %}<tr><td class="indent hint">None</td><td></td></tr>{% endfor %}</tbody>
+<tfoot><tr class="grand"><td>Total</td><td class="money">₹{{ r.total_assets|floatformat:2 }}</td></tr></tfoot></table></div></article>
+</section>{% endblock %}

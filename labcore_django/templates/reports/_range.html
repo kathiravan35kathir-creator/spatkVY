@@ -1,0 +1,1 @@
+<form class="list-toolbar card" method="get">{% if party %}<input type="hidden" name="party" value="{{ party.pk }}">{% endif %}<label>From <input type="date" name="from" value="{{ start|date:'Y-m-d' }}"></label><label>To <input type="date" name="to" value="{{ end|date:'Y-m-d' }}"></label><button class="button button--secondary" type="submit">Show</button></form>

@@ -1,0 +1,12 @@
+<tr data-line>
+<td class="w-item">{{ f.item }}{{ f.item.errors }}{% if f.test_job %}{{ f.test_job }}{% endif %}</td>
+<td class="w-desc">{{ f.description }}{{ f.description.errors }}</td>
+<td class="w-sm">{{ f.sac_hsn }}</td>
+<td class="w-sm">{{ f.qty }}{{ f.qty.errors }}</td>
+<td class="w-sm">{{ f.unit }}</td>
+<td class="w-md">{{ f.rate }}{{ f.rate.errors }}</td>
+<td class="w-sm">{{ f.discount_pct }}{{ f.discount_pct.errors }}</td>
+<td class="w-sm">{{ f.gst_rate }}</td>
+<td class="w-md line-total" data-line-total>0.00</td>
+<td><button type="button" class="icon-remove" data-remove-line aria-label="Remove line" title="Remove line">×</button></td>
+</tr>

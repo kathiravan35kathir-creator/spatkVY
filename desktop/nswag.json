@@ -1,0 +1,29 @@
+{
+  "runtime": "Net80",
+  "documentGenerator": { "fromDocument": { "url": "../docs/openapi.yaml" } },
+  "codeGenerators": {
+    "openApiToCSharpClient": {
+      "className": "SparkVyApi",
+      "namespace": "SparkVy.ApiClient",
+      "generateClientInterfaces": true,
+      "generateClientClasses": true,
+      "useBaseUrl": false,
+      "injectHttpClient": true,
+      "disposeHttpClient": false,
+      "generateOptionalParameters": true,
+      "operationGenerationMode": "SingleClientFromOperationId",
+      "jsonLibrary": "SystemTextJson",
+      "generateNullableReferenceTypes": true,
+      "generateNullableOptionalProperties": false,
+      "generateDtoTypes": true,
+      "generateExceptionClasses": true,
+      "exceptionClass": "ApiException",
+      "wrapResponses": false,
+      "dateType": "System.DateTimeOffset",
+      "dateTimeType": "System.DateTimeOffset",
+      "arrayType": "System.Collections.Generic.ICollection",
+      "classStyle": "Poco",
+      "output": "src/SparkVy.ApiClient/Generated/SparkVyApi.g.cs"
+    }
+  }
+}

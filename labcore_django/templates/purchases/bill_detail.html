@@ -1,0 +1,51 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading page-heading--actions"><div><span class="eyebrow">PURCHASES · {{ bill.get_doc_type_display|upper }}</span>
+<h1>{{ bill.number|default:"Draft" }} <span class="badge doc-status-{{ bill.status }}">{{ bill.get_status_display }}</span></h1>
+<p><a class="text-link" href="{% url 'purchases:statement' bill.supplier_id %}">{{ bill.party_name }}</a>{% if bill.supplier_invoice_no %} · their bill {{ bill.supplier_invoice_no }}{% endif %} · {{ bill.date|date:"d/m/Y" }}{% if bill.due_date and bill.doc_type == "bill" %} · due {{ bill.due_date|date:"d/m/Y" }}{% endif %}</p></div>
+<div class="page-actions">
+  {% if bill.is_draft %}
+    {% if perms.purchases.change_bill %}<a class="button button--secondary" href="{% url 'purchases:edit' bill.pk %}">Edit</a>
+    <form method="post" action="{% url 'purchases:discard' bill.pk %}" data-confirm="Discard this draft?">{% csrf_token %}<button class="button button--secondary" type="submit">Discard</button></form>{% endif %}
+    {% if perms.purchases.post_bill %}<form method="post" action="{% url 'purchases:post' bill.pk %}" data-confirm="Post this {{ bill.get_doc_type_display|lower }} to the books? It can no longer be edited.">{% csrf_token %}<button class="button button--primary" type="submit">Post</button></form>{% endif %}
+  {% endif %}
+  {% if bill.is_open and perms.purchases.add_supplierpayment %}<a class="button button--primary" href="{% url 'purchases:payment_new' %}?supplier={{ bill.supplier_id }}">Pay supplier</a>{% endif %}
+  {% if bill.doc_type == "bill" and bill.status != "draft" and bill.status != "cancelled" and perms.purchases.add_bill %}<form method="post" action="{% url 'purchases:return' bill.pk %}">{% csrf_token %}<button class="button button--secondary" type="submit">Record return</button></form>{% endif %}
+</div></section>
+{% if bill.status == "cancelled" %}<div class="alert alert--error">Cancelled {{ bill.cancelled_at|date:"d M Y H:i" }}: {{ bill.cancel_reason }}. The number is kept and the accounting entries were reversed.</div>{% endif %}
+<section class="detail-grid">
+  <article class="card detail-card"><h2>Supplier</h2><dl>
+    <div><dt>From</dt><dd>{{ bill.party_name }}<br><small>{{ bill.party_address }}</small></dd></div>
+    <div><dt>GSTIN</dt><dd>{{ bill.party_gstin|default:"Unregistered" }}</dd></div>
+    <div><dt>You owe this supplier</dt><dd>₹{{ supplier_balance|floatformat:2 }} {% if supplier_balance < 0 %}(you paid in advance){% endif %}</dd></div>
+  </dl></article>
+  <article class="card detail-card"><h2>Tax</h2><dl>
+    <div><dt>Type</dt><dd>{% if not bill.tax_applicable %}No GST (supplier not registered){% elif bill.is_interstate %}IGST (other state){% else %}CGST + SGST (same state){% endif %}</dd></div>
+    <div><dt>Reverse charge</dt><dd>{{ bill.reverse_charge|yesno:"Yes · you pay this GST to the government,No" }}</dd></div>
+    <div><dt>Input tax credit</dt><dd>{% if bill.itc_eligible %}Claimed: ₹{{ bill.itc|floatformat:2 }}{% else %}Not claimed (tax is part of the cost){% endif %}</dd></div>
+    {% if bill.original_bill %}<div><dt>Against bill</dt><dd><a class="text-link" href="{{ bill.original_bill.get_absolute_url }}">{{ bill.original_bill.number }}</a>{% if bill.reason %} · {{ bill.reason }}{% endif %}</dd></div>{% endif %}
+    {% if bill.notes %}<div><dt>Notes</dt><dd>{{ bill.notes }}</dd></div>{% endif %}
+  </dl></article>
+  <article class="card detail-card"><h2>Amounts</h2><dl>
+    <div><dt>Taxable</dt><dd class="money">₹{{ bill.taxable|floatformat:2 }}</dd></div>
+    {% if bill.is_interstate %}<div><dt>IGST</dt><dd class="money">₹{{ bill.igst|floatformat:2 }}</dd></div>{% else %}<div><dt>CGST / SGST</dt><dd class="money">₹{{ bill.cgst|floatformat:2 }} / ₹{{ bill.sgst|floatformat:2 }}</dd></div>{% endif %}
+    <div><dt>Round off</dt><dd class="money">₹{{ bill.round_off|floatformat:2 }}</dd></div>
+    <div><dt>{% if bill.reverse_charge %}Payable to supplier{% else %}Total{% endif %}</dt><dd class="money money-lg">₹{{ bill.total|floatformat:2 }}</dd></div>
+    {% if bill.doc_type == "bill" %}<div><dt>Paid / returned</dt><dd class="money">₹{{ bill.amount_paid|floatformat:2 }} / ₹{{ bill.amount_returned|floatformat:2 }}</dd></div>
+    <div><dt>Still to pay</dt><dd class="money"><b>₹{{ bill.balance_due|floatformat:2 }}</b></dd></div>{% endif %}
+  </dl></article>
+</section>
+<section class="card data-card section-gap"><div class="card-header"><h2>Lines</h2></div><div class="responsive-table"><table><thead><tr><th>#</th><th>Description</th><th>HSN</th><th class="money">Qty</th><th class="money">Rate</th><th class="money">Disc %</th><th class="money">Taxable</th><th class="money">GST</th><th class="money">Tax</th><th class="money">Amount</th></tr></thead><tbody>
+{% for l in lines %}<tr><td>{{ forloop.counter }}</td><td>{{ l.description }}</td><td>{{ l.sac_hsn }}</td><td class="money">{{ l.qty|floatformat:"-3" }} {{ l.unit }}</td><td class="money">{{ l.rate|floatformat:2 }}</td><td class="money">{{ l.discount_pct|floatformat:"-2" }}</td><td class="money">{{ l.taxable|floatformat:2 }}</td><td class="money">{{ l.gst_rate|floatformat:"-2" }}%</td><td class="money">{{ l.tax|floatformat:2 }}</td><td class="money">{{ l.total|floatformat:2 }}</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% if bill.doc_type == "bill" and not bill.is_draft %}
+<section class="detail-grid section-gap">
+<article class="card detail-card"><h2>Payments made</h2>
+{% if allocations %}<table class="sum-table">{% for a in allocations %}<tr><td><a class="text-link" href="{{ a.payment.get_absolute_url }}">{{ a.payment.number }}</a> · {{ a.date|date:"d/m/Y" }}{% if a.payment.status == "cancelled" %} <span class="badge doc-status-cancelled">cancelled</span>{% endif %}</td><td class="money">₹{{ a.amount|floatformat:2 }}</td></tr>{% endfor %}</table>{% else %}<p class="hint">Not paid yet.</p>{% endif %}
+{% if advance and bill.is_open %}<p class="hint">You have ₹{{ advance|floatformat:2 }} paid in advance to this supplier. Open that payment to apply it.</p>{% endif %}
+{% for r in returns %}<p>Return <a class="text-link" href="{{ r.get_absolute_url }}">{{ r.number|default:"draft" }}</a> · ₹{{ r.total|floatformat:2 }} · {{ r.get_status_display }}</p>{% endfor %}
+</article>
+{% if entries %}<article class="card detail-card"><h2>In the books</h2><table class="sum-table">{% for e in entries %}<tr><td>{{ e.account.name }}</td><td class="money">{% if e.debit %}Dr ₹{{ e.debit|floatformat:2 }}{% else %}Cr ₹{{ e.credit|floatformat:2 }}{% endif %}</td></tr>{% endfor %}</table></article>{% endif %}
+</section>{% endif %}
+{% if not bill.is_draft and bill.status != "cancelled" and perms.purchases.cancel_bill %}
+<section class="card data-card section-gap"><div class="card-body"><form method="post" action="{% url 'purchases:cancel' bill.pk %}" class="inline-form" data-confirm="Cancel {{ bill.number }}? The number is kept and the accounting entries are reversed.">{% csrf_token %}<b>Cancel this {{ bill.get_doc_type_display|lower }}</b> <input type="text" name="reason" required maxlength="200" placeholder="Reason (required)"><button class="button button--danger" type="submit">Cancel</button></form></div></section>{% endif %}
+{% endblock %}

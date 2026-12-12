@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load static %}{% block content %}
+<section class="lab-panel"><h1>Lab panel</h1><p class="muted">Scan a sample label or type a Sample ID / Job ID.</p>
+<form method="get" class="scan-form" data-scan-form><input type="search" name="q" value="{{ q }}" placeholder="SVY-2612-0001" autocapitalize="characters" autocomplete="off" aria-label="Sample or job ID" autofocus><button class="button button--primary big" type="submit">Open</button></form>
+<button type="button" class="button button--secondary big scan-button" data-scan-start hidden>📷 Scan QR with camera</button>
+<div class="scanner" data-scanner hidden><video data-scan-video playsinline muted></video><button type="button" class="button button--secondary" data-scan-stop>Stop camera</button></div>
+<p class="muted small" data-scan-hint>Tip: your phone's camera app can also scan the label directly – it opens the sample page.</p>
+{% if q %}<section class="card section-gap"><div class="card-header"><h2>Matches for “{{ q }}”</h2></div>{% for s in results %}<a class="panel-row" href="{{ s.get_absolute_url }}"><b>{{ s.sample_code }}</b><span>{{ s.request.customer_name }} · {{ s.material }}</span></a>{% empty %}<p class="pad">No sample found.</p>{% endfor %}</section>{% endif %}
+{% if mine %}<section class="card section-gap"><div class="card-header"><h2>My tests in progress</h2></div>{% for job in mine %}<a class="panel-row" href="{% url 'lab:job' job.pk %}"><b>{{ job.job_code }}</b><span>{{ job.test_name }} · due {{ job.due_date|date:"d M"|default:"—" }}</span></a>{% endfor %}</section>{% endif %}
+</section>{% endblock %}{% block extra_js %}<script src="{% static 'js/scanner.js' %}" defer></script>{% endblock %}

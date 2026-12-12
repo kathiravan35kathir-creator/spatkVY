@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">EXPENSES</span><h1>Categories</h1><p>Each category has its own line in the books and in the profit and loss report. Hide one you no longer use; it stays on old entries.</p></div></section>
+{% include "expenses/_tabs.html" %}
+{% if perms.expenses.add_category %}<section class="card form-panel"><header><span>+</span><div><h2>Add a category</h2></div></header>
+<form method="post" class="form-grid form-panel__body">{% csrf_token %}<input type="hidden" name="form" value="add">{% for field in form %}{% include "partials/field.html" with field=field %}{% endfor %}<div class="field field--wide"><button class="button button--primary" type="submit">Add category</button></div></form></section>{% endif %}
+<section class="card data-card section-gap"><div class="responsive-table"><table><thead><tr><th>Category</th><th>Type</th><th>Account</th><th>Usual GST</th><th class="money">Total posted</th><th>Status</th><th></th></tr></thead><tbody>
+{% for c in rows %}<tr><td><strong>{{ c.name }}</strong></td><td>{{ c.get_kind_display }}</td><td>{{ c.account.code }}</td><td>{{ c.default_gst_rate|floatformat:"-2" }}%</td><td class="money">{{ c.used|default_if_none:0|floatformat:2 }}</td><td>{% if c.is_active %}<span class="badge doc-status-paid">In use</span>{% else %}<span class="badge">Hidden</span>{% endif %}</td>
+<td>{% if perms.expenses.change_category %}<form method="post">{% csrf_token %}<input type="hidden" name="form" value="toggle"><input type="hidden" name="category" value="{{ c.pk }}"><button class="button button--secondary" type="submit">{% if c.is_active %}Hide{% else %}Show{% endif %}</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section>{% endblock %}

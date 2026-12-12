@@ -1,0 +1,43 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sparkvy laboratory workspace"><meta name="robots" content="noindex">
+  <title>{% block title %}{{ page_title|default:"Dashboard" }}{% endblock %} · {{ app_name }}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/step2.css' %}">
+  <link rel="stylesheet" href="{% static 'css/parties.css' %}">
+  <link rel="stylesheet" href="{% static 'css/party-dashboard.css' %}">
+  <link rel="stylesheet" href="{% static 'css/lab.css' %}">
+  <link rel="stylesheet" href="{% static 'css/billing.css' %}">
+  {% block extra_head %}{% endblock %}
+  <script src="{% static 'js/app.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</head>
+<body{% if user.is_authenticated and user.is_staff %} data-shortcuts='{"s": "{% url 'billing:new' 'invoices' %}", "q": "{% url 'billing:new' 'quotations' %}", "r": "{% url 'billing:payment_new' %}", "p": "{% url 'purchases:new' %}", "e": "{% url 'expenses:new' 'expenses' %}", "b": "{% url 'stock:pos' %}"}'{% endif %}>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="app-layout" data-app-shell>
+    {% include "partials/sidebar.html" %}
+    <div class="drawer-backdrop" data-drawer-close></div>
+    <div class="app-main">
+      {% include "partials/header.html" %}
+      <main class="page-content" id="main-content" tabindex="-1">
+        {% include "partials/breadcrumbs.html" %}
+        {% include "partials/messages.html" %}
+        {% block content %}{% endblock %}
+      </main>
+      {% include "partials/footer.html" %}
+    </div>
+  </div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title" hidden data-modal>
+    <div class="modal__backdrop" data-modal-close></div>
+    <div class="modal__panel">
+      <div class="modal__header"><h2 id="demo-modal-title">Coming soon</h2><button class="icon-button" type="button" aria-label="Close modal" data-modal-close>×</button></div>
+      <p>This action belongs to a future module and is intentionally unavailable in the current step.</p>
+      <div class="modal__actions"><button class="button button--primary" type="button" data-modal-close>Understood</button></div>
+    </div>
+  </div>
+</body>
+</html>

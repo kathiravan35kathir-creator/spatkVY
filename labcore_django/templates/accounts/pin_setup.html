@@ -1,0 +1,9 @@
+{% extends "accounts/_auth_base.html" %}{% block auth %}<form method="post" class="auth-card" novalidate>{% csrf_token %}
+<div class="auth-card__heading"><span class="brand-mark">SV</span><h2>{% if offer %}Sign in faster next time?{% elif has_pin %}Change your PIN{% else %}Set a sign-in PIN{% endif %}</h2>
+<p>Choose a 4–6 digit PIN. On <b>this browser only</b>, you can then sign in with just the PIN for {{ days }} days. Other computers still need your password and authenticator.</p></div>
+<input type="hidden" name="next" value="{{ next }}">
+{% for field in form %}<label class="field"><span>{{ field.label }}</span>{{ field }}{% for e in field.errors %}<small class="field-error">{{ e }}</small>{% endfor %}</label>{% endfor %}
+<button class="button button--primary auth-submit" type="submit">Save PIN</button>
+<p class="auth-note">Don't use a PIN on a shared or public computer.</p></form>
+<form method="post" class="auth-alt">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">{% if offer %}<button class="text-link" type="submit" name="skip" value="1" formnovalidate>Not now</button>{% else %}<a class="text-link" href="{% url 'accounts:devices' %}">Cancel</a>{% endif %}</form>
+{% endblock %}

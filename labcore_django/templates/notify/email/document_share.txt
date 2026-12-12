@@ -1,0 +1,8 @@
+Dear {{ name }},
+
+Please find your {{ doc_title }} {{ number }} for Rs {{ amount }}:
+{{ url }}
+
+The link works until {{ expires }}.
+
+{{ company }}

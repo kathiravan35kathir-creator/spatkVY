@@ -1,0 +1,8 @@
+Dear {{ name }},
+
+Please fill in your sample test request form{% if tests %} for {{ tests }}{% endif %}:
+{{ url }}
+
+This link works once and is valid until {{ expires }}. Please do not forward it.
+
+{{ company }}

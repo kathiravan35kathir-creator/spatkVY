@@ -1,0 +1,81 @@
+<UserControl x:Class="SparkVy.Desktop.Views.SampleDetailView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="1000" HorizontalAlignment="Left">
+            <TextBlock Text="{Binding Title}" Style="{StaticResource H1}"/>
+            <Border Style="{StaticResource ErrorBox}" Visibility="{Binding HasError, Converter={StaticResource VisibleWhen}}">
+            <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="{StaticResource Danger}"/>
+        </Border>
+            <ProgressBar IsIndeterminate="True" Height="3" Margin="0,0,0,8" Visibility="{Binding IsBusy, Converter={StaticResource VisibleWhen}}"/>
+            <Border Style="{StaticResource Card}" DataContext="{Binding Sample}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="160"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Material" Style="{StaticResource Label}"/><TextBlock Grid.Column="1" Text="{Binding Material}" Margin="0,8,0,0" FontWeight="SemiBold"/>
+                    <TextBlock Grid.Row="1" Text="Client" Style="{StaticResource Label}"/><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Customer_name}" Margin="0,8,0,0"/>
+                    <TextBlock Grid.Row="2" Text="Request" Style="{StaticResource Label}"/>
+                    <Button Grid.Row="2" Grid.Column="1" Style="{StaticResource LinkButton}" Content="{Binding Request_no}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                            Command="{Binding DataContext.OpenRequestCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                    <TextBlock Grid.Row="3" Text="Quantity" Style="{StaticResource Label}"/><TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Quantity}" Margin="0,8,0,0"/>
+                    <TextBlock Grid.Row="4" Text="Description" Style="{StaticResource Label}"/><TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Description}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                    <TextBlock Grid.Row="5" Text="Safety" Style="{StaticResource Label}"/><TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Safety_info}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                    <TextBlock Grid.Row="6" Text="Received" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="6" Grid.Column="1" Margin="0,8,0,0">
+                        <Run Text="{Binding Received_at, Converter={StaticResource LocalTime}, Mode=OneWay}"/>
+                        <Run Text="{Binding Received_by, Mode=OneWay}" Foreground="{StaticResource Muted}"/>
+                    </TextBlock>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Visibility="{Binding CanReceive, Converter={StaticResource VisibleWhen}}">
+                <StackPanel>
+                    <TextBlock Text="Receive this sample" Style="{StaticResource H2}"/>
+                    <TextBlock Text="Condition on arrival" Style="{StaticResource Label}"/>
+                    <TextBox Text="{Binding Condition, UpdateSourceTrigger=PropertyChanged}" MaxLength="200" Width="420" HorizontalAlignment="Left"/>
+                    <TextBlock Text="Storage location" Style="{StaticResource Label}"/>
+                    <TextBox Text="{Binding Location, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" Width="220" HorizontalAlignment="Left"/>
+                    <Button Content="Mark received" Style="{StaticResource PrimaryButton}" Margin="0,14,0,0" HorizontalAlignment="Left"
+                            Command="{Binding ReceiveCommand}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <Button DockPanel.Dock="Right" Content="Print label" Command="{Binding PrintLabelCommand}" Margin="0"/>
+                        <TextBlock Text="Tests on this sample" Style="{StaticResource H2}"/>
+                    </DockPanel>
+                    <DataGrid x:Name="Jobs" ItemsSource="{Binding Jobs}">
+                        <DataGrid.InputBindings>
+                            <MouseBinding Gesture="LeftDoubleClick" Command="{Binding OpenTestCommand}" CommandParameter="{Binding SelectedItem, ElementName=Jobs}"/>
+                            <KeyBinding Key="Enter" Command="{Binding OpenTestCommand}" CommandParameter="{Binding SelectedItem, ElementName=Jobs}"/>
+                        </DataGrid.InputBindings>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Test" Binding="{Binding Job_code}" Width="140"/>
+                            <DataGridTextColumn Header="Name" Binding="{Binding Test_name}" Width="*"/>
+                            <DataGridTemplateColumn Header="Status" Width="130">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Style="{StaticResource Chip}" Background="{Binding Status, Converter={StaticResource StatusBrush}}">
+                                    <TextBlock Text="{Binding Status_label}" Foreground="White" FontSize="11"/>
+                                </Border>
+                                <TextBlock Text=" URGENT" Foreground="{StaticResource Danger}" FontWeight="Bold" FontSize="11" VerticalAlignment="Center"
+                                           Visibility="{Binding Priority, Converter={StaticResource IsUrgent}}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Due" Binding="{Binding Due_date, Converter={StaticResource LocalTime}, ConverterParameter=date}" Width="100"/>
+                            <DataGridTextColumn Header="With" Binding="{Binding Assigned_to}" Width="90"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

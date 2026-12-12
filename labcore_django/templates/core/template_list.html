@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading"><div><a class="text-link" href="{% url 'core:settings' %}">← Settings</a><h1>Templates</h1><p>Choose the design used for each document and message, make copies and customise them. The <b>default</b> one is used automatically; when printing you can also pick another.</p></div></section>
+{% for title, text, kinds in groups %}<section class="card tpl-group"><header class="card-header"><div><h2>{{ title }}</h2><p>{{ text }}</p></div></header>
+{% for kind, rows in kinds %}<div class="tpl-kind"><div class="tpl-kind__head"><h3>{{ kind.label }}</h3><p class="muted">{{ kind.description }}</p></div>
+<div class="tpl-cards">{% for row in rows %}<article class="tpl-card{% if row.is_default %} is-default{% endif %}">
+<a class="tpl-card__name" href="{% url 'core:template_edit' row.pk %}">{{ row.name }}</a>
+<p class="muted">{{ row.design_label }}{% if row.builtin %} · built-in{% else %} · your copy{% endif %}{% if row.options %} · customised{% endif %}</p>
+<div class="tpl-card__actions">{% if row.is_default %}<span class="badge badge--ready">Default</span>{% elif perms.core.change_documenttemplate %}<form method="post" action="{% url 'core:template_default' row.pk %}">{% csrf_token %}<input type="hidden" name="back" value="list"><button class="text-link" type="submit">Use as default</button></form>{% endif %}
+<a class="text-link" href="{% url 'core:template_edit' row.pk %}">{% if perms.core.change_documenttemplate %}Customise{% else %}View{% endif %}</a></div></article>{% endfor %}</div></div>{% endfor %}
+</section>{% endfor %}
+{% endblock %}

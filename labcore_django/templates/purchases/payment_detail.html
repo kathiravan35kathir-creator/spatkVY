@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading page-heading--actions"><div><span class="eyebrow">PURCHASES · PAYMENT OUT</span><h1>{{ payment.number }} <span class="badge {% if payment.status == 'cancelled' %}doc-status-cancelled{% else %}doc-status-paid{% endif %}">{{ payment.get_status_display }}</span></h1>
+<p><a class="text-link" href="{% url 'purchases:statement' payment.supplier_id %}">{{ payment.supplier.party_name }}</a> · {{ payment.date|date:"d/m/Y" }} · {{ payment.get_mode_display }}{% if payment.reference %} · ref {{ payment.reference }}{% endif %}</p></div>
+<div class="page-actions"><a class="button button--secondary" href="{% url 'purchases:payments' %}">All payments</a></div></section>
+{% if payment.status == "cancelled" %}<div class="alert alert--error">Cancelled {{ payment.cancelled_at|date:"d M Y H:i" }}: {{ payment.cancel_reason }}. The entries were reversed and the bills reopened.</div>{% endif %}
+<section class="detail-grid">
+<article class="card detail-card"><h2>Amounts</h2><dl>
+<div><dt>Paid from</dt><dd>{{ payment.account.name }}</dd></div>
+<div><dt>Money paid</dt><dd class="money">₹{{ payment.amount|floatformat:2 }}</dd></div>
+<div><dt>TDS we deducted</dt><dd class="money">₹{{ payment.tds_amount|floatformat:2 }}</dd></div>
+<div><dt>Total settled</dt><dd class="money"><b>₹{{ payment.settled|floatformat:2 }}</b></dd></div>
+<div><dt>Allocated</dt><dd class="money">₹{{ payment.allocated|floatformat:2 }}</dd></div>
+<div><dt>Advance left</dt><dd class="money">₹{{ payment.unallocated|floatformat:2 }}</dd></div>
+</dl></article>
+<article class="card detail-card"><h2>Details</h2><dl>
+{% if payment.cheque_no %}<div><dt>Cheque</dt><dd>{{ payment.cheque_no }} · {{ payment.cheque_date|date:"d/m/Y" }}</dd></div>{% endif %}
+<div><dt>Notes</dt><dd>{{ payment.notes|default:"—" }}</dd></div>
+<div><dt>Recorded by</dt><dd>{{ payment.created_by|default:"—" }} · {{ payment.created_at|date:"d M Y H:i" }}</dd></div>
+</dl></article>
+</section>
+<section class="card data-card section-gap"><div class="card-header"><h2>Allocated to bills</h2></div><div class="responsive-table"><table><thead><tr><th>Bill</th><th>Their no.</th><th>Date</th><th class="money">Amount</th></tr></thead><tbody>
+{% for a in allocations %}<tr><td><a class="text-link" href="{{ a.bill.get_absolute_url }}">{{ a.bill.number }}</a></td><td>{{ a.bill.supplier_invoice_no }}</td><td>{{ a.date|date:"d/m/Y" }}</td><td class="money">{{ a.amount|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="4"><div class="table-empty">Not allocated. The whole amount is an advance.</div></td></tr>{% endfor %}
+</tbody></table></div></section>
+{% if payment.status == "posted" %}
+<section class="detail-grid section-gap">
+{% if payment.unallocated and perms.purchases.add_supplierpayment %}<article class="card detail-card"><h2>Apply advance to a bill</h2>
+{% if apply_form.fields.bill.queryset.exists %}<form method="post" action="{% url 'purchases:payment_apply' payment.pk %}" class="form-grid">{% csrf_token %}{% for field in apply_form %}{% include "partials/field.html" with field=field %}{% endfor %}<div class="field field--wide"><button class="button button--primary" type="submit">Apply</button></div></form>
+{% else %}<p class="hint">This supplier has no unpaid bills.</p>{% endif %}</article>{% endif %}
+{% if perms.purchases.change_supplierpayment %}<article class="card detail-card"><h2>Cancel payment</h2><p class="hint">Use this for a bounced cheque or a wrong entry. The entries are reversed; the number is kept.</p>
+<form method="post" action="{% url 'purchases:payment_cancel' payment.pk %}" class="inline-form" data-confirm="Cancel payment {{ payment.number }}?">{% csrf_token %}<input type="text" name="reason" required maxlength="200" placeholder="Reason (required)"><button class="button button--danger" type="submit">Cancel payment</button></form></article>{% endif %}
+</section>{% endif %}{% endblock %}

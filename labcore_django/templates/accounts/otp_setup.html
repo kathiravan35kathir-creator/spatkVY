@@ -1,0 +1,5 @@
+{% extends "accounts/_auth_base.html" %}{% block auth %}<form method="post" class="auth-card auth-card--wide">{% csrf_token %}<div class="auth-card__heading"><h2>Set up sign-in codes</h2><p>Your account needs a second step. This takes one minute.</p></div>
+<ol class="steps"><li>Install an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or similar).</li><li>In the app, add an account and scan this QR code.</li><li>Enter the 6-digit code the app shows.</li></ol>
+<div class="otp-qr">{{ qr_svg|safe }}</div><p class="muted center">Can't scan? Enter this key in the app: <code class="secret">{{ secret }}</code></p>
+{% if form.errors %}<div class="alert alert--error">{% for e in form.token.errors %}{{ e }}{% endfor %}</div>{% endif %}<label class="field"><span>6-digit code</span>{{ form.token }}</label><button class="button button--primary auth-submit" type="submit">Confirm</button></form>
+<form method="post" action="{% url 'accounts:logout' %}" class="auth-alt">{% csrf_token %}<button class="text-link" type="submit">Cancel and sign out</button></form>{% endblock %}

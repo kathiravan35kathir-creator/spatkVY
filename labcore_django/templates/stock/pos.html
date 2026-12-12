@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load static %}{% block extra_js %}<script src="{% static 'js/pos.js' %}" defer></script>{% endblock %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">QUICK SALE</span><h1>Quick sale (POS)</h1><p>Scan a barcode or type an item name, press Enter to add. <span class="kbd">F2</span> search · <span class="kbd">F9</span> save · <span class="kbd">Esc</span> clear the search.</p></div></section>
+{% if printed %}<div class="alert alert--success">Saved. <a href="{% url 'stock:thermal' printed %}?w=80" target="_blank" rel="noopener">Print 80 mm receipt</a> · <a href="{% url 'stock:thermal' printed %}?w=58" target="_blank" rel="noopener">58 mm</a> · <a href="{% url 'billing:pdf' printed %}" target="_blank" rel="noopener">A4 invoice</a></div>{% endif %}
+<form method="post" class="pos-layout" data-pos data-lookup="{% url 'stock:lookup' %}">{% csrf_token %}
+<section class="card pos-cart">
+<div class="pos-search"><input type="search" autocomplete="off" placeholder="Scan barcode or type item name…" aria-label="Scan or search item" data-pos-search autofocus><ul class="pos-results" data-pos-results hidden></ul></div>
+<div class="responsive-table"><table><thead><tr><th>Item</th><th class="money">Qty</th><th class="money">Rate</th><th class="money">Disc %</th><th class="money">GST</th><th class="money">Amount</th><th></th></tr></thead><tbody data-pos-lines><tr data-empty><td colspan="7"><div class="table-empty">Nothing added yet.</div></td></tr></tbody></table></div>
+</section>
+<aside class="card pos-pay">
+<div class="field"><label for="pos-customer"><span>Customer</span></label><select id="pos-customer" name="customer" required>{% for c in customers %}<option value="{{ c.pk }}">{{ c.party_name }} · {{ c.phone_number }}</option>{% empty %}<option value="">Add a customer first</option>{% endfor %}</select><small class="hint">Tip: keep a “Cash sale” customer for walk-ins.</small></div>
+<label class="choice"><input type="checkbox" name="inclusive" value="1" data-pos-inclusive> Rates include GST</label>
+<div class="pos-total"><span>Total</span><strong data-pos-total>₹0.00</strong><small data-pos-tax></small></div>
+<label class="choice"><input type="checkbox" name="paid" value="1" checked> Paid now</label>
+<div class="field"><label for="pos-mode"><span>Paid by</span></label><select id="pos-mode" name="mode"><option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Card</option><option value="bank">Bank transfer</option></select></div>
+<div class="field"><label for="pos-account"><span>Into account</span></label><select id="pos-account" name="account">{% for a in accounts %}<option value="{{ a.pk }}">{{ a.code }} {{ a.name }}</option>{% endfor %}</select></div>
+<div class="field"><label for="pos-ref"><span>UPI / card ref.</span></label><input id="pos-ref" name="reference" maxlength="60"></div>
+<input type="hidden" name="cart" data-pos-cart>
+<button class="button button--primary pos-save" type="submit" data-pos-save>Save bill (F9)</button>
+</aside></form>{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading page-heading--actions"><div><span class="eyebrow">{% if kind == "expense" %}EXPENSES{% else %}OTHER INCOME{% endif %}</span><h1>{{ page_title }}</h1>
+<p>{% if kind == "expense" %}Money spent on running the lab: rent, power, salaries, repairs, consumables.{% else %}Money received that is not a sale: interest, refunds, grants. Sales with GST go on a tax invoice.{% endif %}</p></div>
+<div class="page-actions"><a class="button button--secondary" href="?{{ request.GET.urlencode }}&export=xlsx">Export Excel</a>{% if perms.expenses.add_expense %}<a class="button button--primary" href="{% url 'expenses:new' slug %}" accesskey="n">+ {% if kind == "expense" %}Expense{% else %}Other income{% endif %}</a>{% endif %}</div></section>
+{% include "expenses/_tabs.html" %}
+<section class="detail-grid">
+<article class="card detail-card"><h2>This month</h2><strong class="big-total">₹{{ month_total|floatformat:2 }}</strong>
+<table class="sum-table">{% for name, total in month_rows %}<tr><td>{{ name }}</td><td class="money">₹{{ total|floatformat:2 }}</td></tr>{% empty %}<tr><td class="hint">Nothing yet this month.</td><td></td></tr>{% endfor %}</table></article>
+<article class="card detail-card"><h2>In this view</h2><strong class="big-total">₹{{ view_total|floatformat:2 }}</strong><p class="hint">Posted entries matching the filters below. Cancelled entries are not counted.</p></article>
+</section>
+<section class="card data-card section-gap"><form class="list-toolbar" method="get"><label class="list-search"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Number, paid to, description, bill no." aria-label="Search"></label>
+<select name="category" aria-label="Category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.pk }}" {% if request.GET.category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+<select name="status" aria-label="Status"><option value="">All</option>{% for v, l in statuses %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<input type="date" name="from" value="{{ request.GET.from }}" aria-label="From date"><input type="date" name="to" value="{{ request.GET.to }}" aria-label="To date"><button class="button button--secondary" type="submit">Apply</button></form>
+<div class="responsive-table"><table><thead><tr><th>Number</th><th>Date</th><th>Category</th><th>{% if kind == "expense" %}Paid to{% else %}Received from{% endif %}</th><th>Mode</th>{% if kind == "expense" %}<th class="money">GST</th>{% endif %}<th class="money">Amount</th><th>Status</th></tr></thead><tbody>
+{% for e in entries %}<tr><td><a class="table-primary" href="{{ e.get_absolute_url }}">{{ e.number }}<small>{{ e.bill_no }}</small></a></td><td>{{ e.date|date:"d/m/Y" }}</td><td>{{ e.category.name }}</td><td>{{ e.payee_name|default:"—" }}<small>{{ e.description }}</small></td><td>{{ e.get_mode_display }}</td>{% if kind == "expense" %}<td class="money">{{ e.tax|floatformat:2 }}{% if e.itc %}<small>ITC</small>{% endif %}</td>{% endif %}<td class="money">{{ e.total|floatformat:2 }}</td><td><span class="badge {% if e.status == 'cancelled' %}doc-status-cancelled{% else %}doc-status-paid{% endif %}">{{ e.get_status_display }}</span></td></tr>
+{% empty %}<tr><td colspan="8"><div class="table-empty"><strong>Nothing here yet</strong><span>Add one with the button above.</span></div></td></tr>{% endfor %}
+</tbody></table></div>{% include "partials/pager.html" %}</section>{% endblock %}

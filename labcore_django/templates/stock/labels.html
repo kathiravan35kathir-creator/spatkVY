@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}
+<div class="no-print">
+<section class="page-heading"><div><span class="eyebrow">STOCK</span><h1>Barcode labels</h1><p>Code 128 labels any barcode scanner can read. Uses the item's barcode, or its SKU when blank.</p></div></section>
+{% include "stock/_tabs.html" %}
+<section class="card form-panel"><form method="get" class="form-grid form-panel__body"><div class="field field--wide"><label for="label-items"><span>Items</span></label><select id="label-items" name="item" multiple size="8">{% for i in items %}<option value="{{ i.pk }}" {% if i.pk|stringformat:"s" in ids %}selected{% endif %}>{{ i.name }} ({{ i.barcode|default:i.sku }})</option>{% endfor %}</select><small class="hint">Ctrl+click to pick several.</small></div>
+<div class="field"><label for="copies"><span>Copies of each</span></label><input id="copies" type="number" name="copies" min="1" max="100" value="{{ copies }}"></div>
+<div class="field"><label for="size"><span>Label size</span></label><select id="size" name="size"><option value="50x25" {% if size == "50x25" %}selected{% endif %}>50 × 25 mm</option><option value="38x25" {% if size == "38x25" %}selected{% endif %}>38 × 25 mm</option><option value="a4" {% if size == "a4" %}selected{% endif %}>A4 sheet (3 across)</option></select></div>
+<div class="field field--wide"><button class="button button--secondary" type="submit">Show labels</button>{% if labels %}<button class="button button--primary" type="button" onclick="window.print()">Print</button>{% endif %}</div></form></section></div>
+<section class="label-sheet label-{{ size }}">{% for l in labels %}<div class="label"><b>{{ l.item.name|truncatechars:28 }}</b>{{ l.svg|safe }}<span>₹{{ l.item.sale_price|floatformat:2 }}</span></div>{% endfor %}</section>
+{% endblock %}

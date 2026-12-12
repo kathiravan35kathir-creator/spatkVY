@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">ADMIN · ROLES</span><h1>{{ page_title }}</h1><p>Tick what this role may do. "Delete" on money documents means cancel; nothing posted is ever deleted. Every change is audited.</p></div></section>
+<form method="post" class="entity-form" novalidate>{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert--error">{{ form.non_field_errors }}</div>{% endif %}
+<section class="card form-panel"><header><span>1</span><div><h2>Role</h2></div></header><div class="form-grid form-panel__body">{% include "partials/field.html" with field=form.name %}{% include "partials/field.html" with field=form.description %}</div></section>
+<section class="card form-panel"><header><span>2</span><div><h2>Permissions</h2></div></header><div class="form-panel__body responsive-table"><table class="perm-grid"><thead><tr><th>Module</th>{% for a in actions %}<th class="center">{{ a }}</th>{% endfor %}</tr></thead><tbody>
+{% for label, cells in form.grid_rows %}<tr><td>{{ label }}</td>{% for f in cells %}<td class="center">{% if f %}<input type="checkbox" name="{{ f.html_name }}" id="{{ f.id_for_label }}" aria-label="{{ f.label }}" {% if f.value %}checked{% endif %}>{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div></section>
+<div class="form-footer"><a class="button button--secondary" href="{% url 'accounts:roles' %}">Cancel</a><button class="button button--primary" type="submit">Save role</button></div></form>{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">STOCK</span><h1>Batches and expiry</h1><p>Turn on “Track batches and expiry” on an item. Each purchase bill makes a batch; set its batch number and expiry. Sales use the batch that expires first.</p></div></section>
+{% include "stock/_tabs.html" %}
+<nav class="tabs tabs--small"><a href="?" class="{% if not window %}is-active{% endif %}">All batches</a><a href="?expiring=30" class="{% if window == '30' %}is-active{% endif %}">Expiring in 30 days</a><a href="?expiring=90" class="{% if window == '90' %}is-active{% endif %}">In 90 days</a><a href="?expiring=0" class="{% if window == '0' %}is-active{% endif %}">Expired with stock</a></nav>
+<section class="card data-card"><div class="responsive-table"><table><thead><tr><th>Item</th><th>Batch</th><th>Manufactured</th><th>Expiry</th><th class="money">In stock</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a href="{% url 'stock:item' r.batch.item.pk %}">{{ r.batch.item.name }}</a></td><td>{{ r.batch.number }}</td><td>{{ r.batch.mfg_date|date:"d/m/Y"|default:"—" }}</td>
+<td class="{% if r.expired %}overdue{% endif %}">{{ r.batch.expiry_date|date:"d/m/Y"|default:"—" }}{% if r.days is not None %}<small>{% if r.expired %}expired {{ r.days|stringformat:"d"|slice:"1:" }} days ago{% else %}in {{ r.days }} days{% endif %}</small>{% endif %}</td><td class="money">{{ r.qty|floatformat:"-3" }}</td>
+<td>{% if perms.stock.change_batch %}<a href="{% url 'stock:batch' r.batch.pk %}">Edit</a>{% endif %}</td></tr>{% empty %}<tr><td colspan="6"><div class="table-empty">No batches here.</div></td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}

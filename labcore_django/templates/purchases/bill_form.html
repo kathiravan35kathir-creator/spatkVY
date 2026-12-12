@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load static %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">PURCHASES · {{ type_label|upper }}</span><h1>{{ page_title }}</h1>
+<p>{% if doc_type == "return" %}Against bill <b>{{ bill.original_bill.number }}</b> ({{ bill.original_bill.supplier_invoice_no }}). Keep only what you are sending back.{% else %}Copy the supplier's bill: their bill number, date and lines. Items fill in your purchase price, HSN and GST.{% endif %}
+<span class="hint">Shortcuts: <span class="kbd">Alt</span>+<span class="kbd">N</span> new line · <span class="kbd">Ctrl</span>+<span class="kbd">S</span> save draft</span></p></div></section>
+<form method="post" class="entity-form" novalidate data-billing-editor data-price-mode="purchase" data-company-state="{{ company_state }}" data-charges-gst="1">{% csrf_token %}
+{% if form.non_field_errors %}<div class="alert alert--error">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+{% if formset.non_form_errors %}<div class="alert alert--error">{% for e in formset.non_form_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+<section class="card form-panel"><header><span>1</span><div><h2>Supplier and bill</h2><p data-pos-hint class="hint"></p></div></header>
+<div class="form-grid form-panel__body">{% include "partials/field.html" with field=form.supplier %}{% if form.supplier_invoice_no %}{% include "partials/field.html" with field=form.supplier_invoice_no %}{% endif %}{% include "partials/field.html" with field=form.date %}{% if form.due_date %}{% include "partials/field.html" with field=form.due_date %}{% endif %}{% if form.reason %}{% include "partials/field.html" with field=form.reason %}{% endif %}</div></section>
+<section class="card form-panel"><header><span>2</span><div><h2>Lines</h2><p>Choose an item to fill HSN, GST and your last purchase price. You can change any value.</p></div></header>
+<div class="form-panel__body">{{ formset.management_form }}
+<div class="responsive-table"><table class="line-table"><thead><tr><th class="w-item">Item</th><th class="w-desc">Description</th><th class="w-sm">HSN</th><th class="w-sm">Qty</th><th class="w-sm">Unit</th><th class="w-md">Rate ₹</th><th class="w-sm">Disc %</th><th class="w-sm">GST</th><th class="w-md">Amount</th><th></th></tr></thead>
+<tbody data-lines>{% for f in formset %}{% include "billing/_line_row.html" with f=f %}{% endfor %}</tbody></table></div>
+<template data-line-template>{% include "billing/_line_row.html" with f=formset.empty_form %}</template>
+<button type="button" class="button button--secondary" data-add-line>+ Add line</button>
+<label class="charge-picker">Add a charge <select data-add-charge aria-label="Add a charge"><option value="">Choose…</option><option value="Freight / transport charges|996511|18">Freight / transport</option><option value="Packing and forwarding charges|998540|18">Packing and forwarding</option><option value="Installation charges|998733|18">Installation</option><option value="Sample collection charges|996799|18">Sample collection</option><option value="Courier charges|996812|18">Courier</option><option value="Other charges||18">Other charge</option></select></label></div></section>
+<section class="card form-panel"><header><span>3</span><div><h2>Tax and totals</h2><p>Preview only. The server recalculates every amount when you save.</p></div></header>
+<div class="form-panel__body editor-summary"><div class="form-grid">{% if form.price_includes_tax %}{% include "partials/field.html" with field=form.price_includes_tax %}{% include "partials/field.html" with field=form.reverse_charge %}{% include "partials/field.html" with field=form.itc_eligible %}{% endif %}{% include "partials/field.html" with field=form.bill_discount %}{% include "partials/field.html" with field=form.notes %}</div>
+<table class="sum-table" data-summary><tr><td>Taxable value</td><td class="money" data-sum="taxable">0.00</td></tr><tr data-row-intra><td>CGST</td><td class="money" data-sum="cgst">0.00</td></tr><tr data-row-intra><td>SGST</td><td class="money" data-sum="sgst">0.00</td></tr><tr data-row-inter hidden><td>IGST</td><td class="money" data-sum="igst">0.00</td></tr><tr><td>Round off</td><td class="money" data-sum="round">0.00</td></tr><tr class="grand"><td>Payable ₹</td><td class="money" data-sum="total">0.00</td></tr></table></div></section>
+<div class="form-footer"><a class="button button--secondary" href="{% if bill %}{{ bill.get_absolute_url }}{% else %}{% url 'purchases:list' slug %}{% endif %}">Cancel</a>
+<button class="button button--secondary" type="submit" name="action" value="draft" data-save-draft>Save draft</button>
+{% if perms.purchases.post_bill %}<button class="button button--primary" type="submit" name="action" value="post">Save and post</button>{% endif %}</div>
+</form>
+<script id="item-data" type="application/json">{{ item_json|safe }}</script>
+<script id="party-data" type="application/json">{{ party_json|safe }}</script>
+{% endblock %}{% block extra_js %}<script src="{% static 'js/billing-editor.js' %}" defer></script>{% endblock %}

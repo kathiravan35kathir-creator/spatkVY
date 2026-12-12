@@ -1,0 +1,4 @@
+{% extends "portal/base.html" %}{% load static %}{% block content %}<section class="p-card"><div class="p-icon p-icon--ok">✓</div><h1>Request submitted</h1><p>Thank you, {{ data.customer_name }}. Your request number is <b>{{ data.request_no }}</b>.</p>
+<p>Please write the <b>Sample ID</b> on each material, or print this page and send it with the samples.</p>
+<table class="p-table"><thead><tr><th>Sample ID</th><th>Material</th><th>Tests</th></tr></thead><tbody>{% for s in data.samples %}<tr><td><b>{{ s.code }}</b></td><td>{{ s.material }}</td><td>{{ s.tests|join:", " }}</td></tr>{% endfor %}</tbody></table>
+{% if company.courier_address %}<h2>Send samples to</h2><p>{{ company.courier_address|linebreaksbr }}</p>{% endif %}<button type="button" class="p-btn p-btn--light no-print" data-print>Print this page</button></section>{% endblock %}{% block extra_js %}<script src="{% static 'js/print.js' %}"></script>{% endblock %}

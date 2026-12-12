@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">PURCHASES · PAYMENT OUT</span><h1>New payment out</h1><p>Record money paid to a supplier. Allocate it to their bills below; anything left stays as an advance.</p></div></section>
+{% include "purchases/_tabs.html" %}
+<form method="post" class="entity-form" novalidate>{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert--error">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+<section class="card form-panel"><header><span>1</span><div><h2>Payment</h2><p>If you deducted TDS, enter the money paid and the TDS separately; together they settle the bill.</p></div></header>
+<div class="form-grid form-panel__body">{% for field in form %}{% include "partials/field.html" with field=field %}{% endfor %}</div></section>
+<section class="card form-panel"><header><span>2</span><div><h2>Allocate to bills</h2><p>{% if supplier %}Unpaid bills of {{ supplier.party_name }}.{% else %}Choose the supplier and press “Show bills”.{% endif %}</p></div></header>
+<div class="form-panel__body">{% if bills %}<div class="responsive-table"><table><thead><tr><th>Bill</th><th>Their no.</th><th>Due</th><th class="money">Balance</th><th class="money">Pay ₹</th></tr></thead><tbody>
+{% for b in bills %}<tr><td><a class="text-link" href="{{ b.get_absolute_url }}" target="_blank" rel="noopener">{{ b.number }}</a></td><td>{{ b.supplier_invoice_no }}</td><td>{{ b.due_date|date:"d/m/Y" }}</td><td class="money">{{ b.balance_due|floatformat:2 }}</td><td class="money"><input class="alloc-input" type="number" step="0.01" min="0" max="{{ b.balance_due }}" name="alloc-{{ b.pk }}" value="{{ b.alloc_value }}" aria-label="Amount for {{ b.number }}"></td></tr>{% endfor %}
+</tbody></table></div>{% elif supplier %}<p class="hint">No unpaid bills. The whole amount will be kept as an advance.</p>{% endif %}
+<button class="button button--secondary" type="submit" formmethod="get" formnovalidate name="show" value="1">Show bills</button></div></section>
+<div class="form-footer"><a class="button button--secondary" href="{% url 'purchases:payments' %}">Cancel</a><button class="button button--primary" type="submit">Save payment</button></div></form>{% endblock %}

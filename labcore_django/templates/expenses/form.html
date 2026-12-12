@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">{% if kind == "expense" %}EXPENSES{% else %}OTHER INCOME{% endif %}</span><h1>{{ page_title }}</h1>
+<p>{% if kind == "expense" %}Choose a category and the amount. Add GST only if the bill shows the supplier's GSTIN; then you can claim it back.{% else %}Money received that is not a sale. It goes straight into the chosen account.{% endif %}
+<span class="hint">Tip: <span class="kbd">Ctrl</span>+<span class="kbd">Enter</span> save · “Save and add another” keeps you on this page.</span></p></div></section>
+{% include "expenses/_tabs.html" %}
+<form method="post" class="entity-form" novalidate data-expense-form>{% csrf_token %}
+{% if form.non_field_errors %}<div class="alert alert--error">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+<section class="card form-panel"><header><span>1</span><div><h2>What and how much</h2></div></header>
+<div class="form-grid form-panel__body">{% include "partials/field.html" with field=form.date %}{% include "partials/field.html" with field=form.category %}{% include "partials/field.html" with field=form.amount %}{% include "partials/field.html" with field=form.description %}</div></section>
+<section class="card form-panel"><header><span>2</span><div><h2>{% if kind == "expense" %}Paid to and paid from{% else %}Received from and into{% endif %}</h2></div></header>
+<div class="form-grid form-panel__body">{% include "partials/field.html" with field=form.party %}{% include "partials/field.html" with field=form.payee_name %}{% include "partials/field.html" with field=form.mode %}{% include "partials/field.html" with field=form.account %}{% include "partials/field.html" with field=form.reference %}{% if form.bill_no %}{% include "partials/field.html" with field=form.bill_no %}{% endif %}</div></section>
+{% if form.gst_rate %}<section class="card form-panel"><header><span>3</span><div><h2>GST on this bill</h2><p class="hint" data-gst-preview></p></div></header>
+<div class="form-grid form-panel__body">{% include "partials/field.html" with field=form.gst_rate %}{% include "partials/field.html" with field=form.amount_includes_tax %}{% include "partials/field.html" with field=form.supplier_gstin %}{% include "partials/field.html" with field=form.itc_eligible %}</div></section>{% endif %}
+<section class="card form-panel"><div class="form-grid form-panel__body">{% include "partials/field.html" with field=form.notes %}</div></section>
+<div class="form-footer"><a class="button button--secondary" href="{% url 'expenses:list' slug %}">Cancel</a>
+<button class="button button--secondary" type="submit" name="action" value="another">Save and add another</button>
+<button class="button button--primary" type="submit" name="action" value="save" data-save>Save</button></div>
+</form>
+<script id="category-data" type="application/json">{{ category_json|safe }}</script>
+{% endblock %}{% block extra_js %}{% load static %}<script src="{% static 'js/expense-form.js' %}" defer></script>{% endblock %}

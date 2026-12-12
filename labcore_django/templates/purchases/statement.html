@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading page-heading--actions"><div><span class="eyebrow">PURCHASES · SUPPLIER STATEMENT</span><h1>{{ supplier.party_name }}</h1>
+<p>{% if balance > 0 %}You owe ₹{{ balance|floatformat:2 }}{% elif balance < 0 %}You have paid ₹{{ balance|floatformat:2|cut:"-" }} in advance{% else %}Settled: nothing owed{% endif %}</p></div>
+<div class="page-actions">{% if perms.purchases.add_supplierpayment and balance > 0 %}<a class="button button--primary" href="{% url 'purchases:payment_new' %}?supplier={{ supplier.pk }}">Pay supplier</a>{% endif %}<a class="button button--secondary" href="{% url 'parties:detail' supplier.pk %}">Party details</a></div></section>
+{% include "purchases/_tabs.html" %}
+<section class="card data-card"><div class="responsive-table"><table><thead><tr><th>Date</th><th>Entry</th><th>Reference</th><th class="money">Bill (+)</th><th class="money">Paid / returned (−)</th><th class="money">Balance</th></tr></thead><tbody>
+{% for e, running in rows %}<tr><td>{{ e.voucher.date|date:"d/m/Y" }}</td><td>{{ e.voucher.get_voucher_type_display }}{% if e.account.kind == "supplier_adv" %} <small>advance</small>{% endif %}</td><td>{{ e.voucher.reference }}</td><td class="money">{% if e.credit %}{{ e.credit|floatformat:2 }}{% endif %}</td><td class="money">{% if e.debit %}{{ e.debit|floatformat:2 }}{% endif %}</td><td class="money">{{ running|floatformat:2 }}</td></tr>
+{% empty %}<tr><td colspan="6"><div class="table-empty">No purchases or payments with this supplier yet.</div></td></tr>{% endfor %}
+</tbody></table></div></section>{% endblock %}

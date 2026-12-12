@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">ADMIN</span><h1>Settings</h1><p>Change how SparkVy works and what it prints. The web and the desktop app both follow these settings.</p></div></section>
+<section class="settings-grid">{% for title, text, url, allowed in cards %}<a class="card settings-card" href="{% url url %}"><h2>{{ title }}</h2><p>{{ text }}</p><span class="text-link">Open →</span></a>{% endfor %}</section>
+{% endblock %}

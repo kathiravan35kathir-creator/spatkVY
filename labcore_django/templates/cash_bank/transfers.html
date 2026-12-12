@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">CASH &amp; BANK</span><h1>Transfers</h1><p>Deposit cash into the bank, withdraw cash, or move money between your own accounts. Not income or expense.</p></div></section>
+{% include "cash_bank/_tabs.html" %}
+{% if perms.cash_bank.add_transfer %}<section class="card form-panel"><header><span>⇄</span><div><h2>New transfer</h2></div></header>
+<form method="post" class="form-grid form-panel__body">{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert--error field--wide">{{ form.non_field_errors }}</div>{% endif %}{% for field in form %}{% include "partials/field.html" with field=field %}{% endfor %}<div class="field field--wide"><button class="button button--primary" type="submit">Save transfer</button></div></form></section>{% endif %}
+<section class="card data-card section-gap"><div class="responsive-table"><table><thead><tr><th>Number</th><th>Date</th><th>Type</th><th>From → To</th><th class="money">Amount</th><th>Status</th><th></th></tr></thead><tbody>
+{% for t in items %}<tr><td><strong>{{ t.number }}</strong><small>{{ t.reference }} {{ t.notes }}</small></td><td>{{ t.date|date:"d/m/Y" }}</td><td>{{ t.kind_label }}</td><td>{{ t.from_account.name }} → {{ t.to_account.name }}</td><td class="money">{{ t.amount|floatformat:2 }}</td>
+<td><span class="badge {% if t.status == 'cancelled' %}doc-status-cancelled{% else %}doc-status-paid{% endif %}">{{ t.get_status_display }}</span>{% if t.cancel_reason %}<small>{{ t.cancel_reason }}</small>{% endif %}</td>
+<td>{% if t.status == "posted" and perms.cash_bank.cancel_transfer %}<form method="post" action="{% url 'cash_bank:transfer_cancel' t.pk %}" class="inline-form" data-confirm="Cancel {{ t.number }}?">{% csrf_token %}<input type="text" name="reason" required maxlength="200" placeholder="Reason"><button class="button button--secondary" type="submit">Cancel</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7"><div class="table-empty">No transfers yet.</div></td></tr>{% endfor %}
+</tbody></table></div></section>{% endblock %}

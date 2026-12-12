@@ -1,0 +1,10 @@
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#000}
+.toolbar{padding:10px;font-size:14px;border-bottom:1px solid #ddd;margin-bottom:10px}
+.label{display:flex;gap:2mm;align-items:center;overflow:hidden;page-break-inside:avoid;break-inside:avoid}
+.label .qr svg{display:block}.label .text{display:flex;flex-direction:column;min-width:0;line-height:1.15}.label .text b{font-size:11pt}.label .text span{font-size:6.5pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.labels--50x25 .label{width:50mm;height:25mm;padding:1.5mm;page-break-after:always;break-after:page}.labels--50x25 .qr svg{width:21mm;height:21mm}
+.labels--a4{display:block}.labels--a4 .label{float:left;width:63mm;height:33mm;padding:3mm;border:1px dashed #bbb;margin:0 2mm 2mm 0}.labels--a4 .qr svg{width:26mm;height:26mm}
+@media print{.no-print{display:none}.labels--50x25{width:50mm}@page{margin:0}.labels--a4 .label{border-color:transparent}}
+.labels--38x25 .label{width:38mm;height:25mm;padding:1.2mm;page-break-after:always;break-after:page}.labels--38x25 .qr svg{width:17mm;height:17mm}.labels--38x25 .label .text b{font-size:8.5pt}.labels--38x25 .label .text span{font-size:5.5pt}
+.labels--100x50 .label{width:100mm;height:50mm;padding:3mm;gap:4mm;page-break-after:always;break-after:page}.labels--100x50 .qr svg{width:42mm;height:42mm}.labels--100x50 .label .text b{font-size:18pt}.labels--100x50 .label .text span{font-size:10pt}
+@media print{.labels--38x25{width:38mm}.labels--100x50{width:100mm}}

@@ -1,0 +1,105 @@
+<Window x:Class="SparkVy.Desktop.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:SparkVy.Core.ViewModels;assembly=SparkVy.Core"
+        xmlns:v="clr-namespace:SparkVy.Desktop.Views"
+        Title="SparkVy" Width="1280" Height="800" MinWidth="980" MinHeight="600" WindowStartupLocation="CenterScreen"
+        WindowState="Maximized">
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><v:DashboardView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SamplesViewModel}"><v:SamplesView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SampleDetailViewModel}"><v:SampleDetailView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:RequestDetailViewModel}"><v:RequestDetailView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:RegisterSampleViewModel}"><v:RegisterView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TestsViewModel}"><v:TestsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TestDetailViewModel}"><v:TestDetailView/></DataTemplate>
+    </Window.Resources>
+    <Window.InputBindings>
+        <KeyBinding Key="F5" Command="{Binding RefreshCommand}"/>
+        <KeyBinding Key="Left" Modifiers="Alt" Command="{Binding BackCommand}"/>
+    </Window.InputBindings>
+    <DockPanel>
+        <!-- Navigation, filtered by what the role may see -->
+        <Border DockPanel.Dock="Left" Width="220" Background="{StaticResource Primary}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="18,18,18,20">
+                    <TextBlock Text="SparkVy" FontSize="22" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="{Binding Session.Me.Company.Short_name}" Foreground="#B8C4DB" FontSize="12"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="18">
+                    <TextBlock Text="{Binding Session.DisplayName}" Foreground="White" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Session.RoleName}" Foreground="#B8C4DB" FontSize="12"/>
+                    <Button Content="Sign out" Margin="0,10,0,0" HorizontalAlignment="Left" Command="{Binding SignOutCommand}"/>
+                </StackPanel>
+                <ListBox ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedNav}" Background="Transparent"
+                         BorderThickness="0" Foreground="White" AutomationProperties.Name="Navigation">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="18,10"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Bd" Padding="{TemplateBinding Padding}" Background="Transparent">
+                                            <ContentPresenter/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#24407A"/>
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#1E3768"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="15" Width="28"
+                                           VerticalAlignment="Center" Foreground="White"/>
+                                <TextBlock Text="{Binding Label}" FontSize="14" Foreground="White"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Offline banner: reads may still work from the cache, saves are blocked -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource WarningSoft}" BorderBrush="{StaticResource Warning}" BorderThickness="0,0,0,1"
+                Padding="16,8" Visibility="{Binding Connectivity.IsOnline, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}">
+            <TextBlock Foreground="{StaticResource Warning}" FontWeight="SemiBold" TextWrapping="Wrap"
+                       Text="Offline — cannot reach the SparkVy server. Client and test lists still work; saving is paused until the connection is back. Press F5 to retry."/>
+        </Border>
+
+        <!-- Top bar: back, scan box -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="16,10">
+            <DockPanel>
+                <Button DockPanel.Dock="Left" Content="← Back" Command="{Binding BackCommand}" ToolTip="Back (Alt+Left)"/>
+                <Button DockPanel.Dock="Left" Content="Refresh" Command="{Binding RefreshCommand}" ToolTip="Refresh (F5)"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <TextBlock Text="Scan or type a code" VerticalAlignment="Center" Margin="0,0,8,0" Style="{StaticResource MutedText}"/>
+                    <TextBox x:Name="ScanBox" Width="220" Text="{Binding ScanText, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="Scan or type a sample, test or request code">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Enter" Command="{Binding ScanCommand}" CommandParameter="{Binding Text, ElementName=ScanBox}"/>
+                        </TextBox.InputBindings>
+                    </TextBox>
+                    <Button Content="Open" Margin="8,0,0,0" Command="{Binding ScanCommand}" CommandParameter="{Binding Text, ElementName=ScanBox}"/>
+                </StackPanel>
+                <TextBlock/>
+            </DockPanel>
+        </Border>
+
+        <!-- Status bar -->
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="16,4">
+            <TextBlock Text="{Binding Status}" Style="{StaticResource MutedText}" FontSize="12"/>
+        </Border>
+
+        <ContentControl Content="{Binding CurrentPage}" Focusable="False" Margin="24,18,24,0"/>
+    </DockPanel>
+</Window>
