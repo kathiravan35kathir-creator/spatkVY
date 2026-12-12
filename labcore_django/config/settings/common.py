@@ -92,7 +92,8 @@ if env("USE_SQLITE"):
 else:
     # On Vercel the build reads these settings without database variables (VERCEL=1 is set there);
     # the Vercel entrypoints (config/vercel_*.py) check them before serving. Locally they stay required.
-    _db = (lambda name: env(name, default="")) if env.bool("VERCEL", default=False) else env
+    _on_vercel = env.bool("VERCEL", default=False) or bool(env("VERCEL_ENV", default="")) or str(BASE_DIR).startswith("/vercel/")
+    _db = (lambda name: env(name, default="")) if _on_vercel else env
     DATABASES = {"default": {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": _db("DB_NAME"), "USER": _db("DB_USER"), "PASSWORD": _db("DB_PASSWORD"),
