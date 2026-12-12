@@ -90,9 +90,12 @@ if env("USE_SQLITE"):
     # Development fallback only. Row Level Security and its tests need PostgreSQL.
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
 else:
+    # On Vercel the build reads these settings without database variables (VERCEL=1 is set there);
+    # the Vercel entrypoints (config/vercel_*.py) check them before serving. Locally they stay required.
+    _db = (lambda name: env(name, default="")) if env.bool("VERCEL", default=False) else env
     DATABASES = {"default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": env("DB_NAME"), "USER": env("DB_USER"), "PASSWORD": env("DB_PASSWORD"),
+        "NAME": _db("DB_NAME"), "USER": _db("DB_USER"), "PASSWORD": _db("DB_PASSWORD"),
         "HOST": env("DB_HOST", default="127.0.0.1"), "PORT": env("DB_PORT", default="5432"),
         "CONN_MAX_AGE": env("DB_CONN_MAX_AGE"),
     }}

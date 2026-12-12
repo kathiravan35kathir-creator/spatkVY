@@ -1,9 +1,12 @@
-"""Vercel entrypoint for the staff site (service "staff")."""
+"""Vercel entrypoint for the staff service. Forces its own settings: both services share this folder and its
+manage.py, so the settings cannot come from the project-wide DJANGO_SETTINGS_MODULE."""
 import os
 
 os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings.vercel"
 
 from django.core.wsgi import get_wsgi_application  # noqa: E402
 
-application = get_wsgi_application()
+from config.settings._vercel import checked  # noqa: E402
+
+application = checked(get_wsgi_application())
 app = application
