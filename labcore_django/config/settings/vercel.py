@@ -5,4 +5,4 @@ from ._vercel import CELERY_TASK_ALWAYS_EAGER, storages  # noqa: F401
 
 STORAGES = storages(STORAGES["staticfiles"])
 WSGI_APPLICATION = "config.vercel_staff.application"
-ASGI_APPLICATION = None  # serve through WSGI only (Vercel prefers ASGI when both are set)
+del ASGI_APPLICATION  # noqa: F821 - Vercel prefers ASGI when it is set; serve through WSGI only

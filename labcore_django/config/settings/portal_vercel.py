@@ -14,4 +14,4 @@ CSRF_COOKIE_PATH = "/portal/"
 STATIC_URL = "/static/"  # the staff service serves the same collected static files at /static/
 STORAGES = storages(STORAGES["staticfiles"])
 WSGI_APPLICATION = "config.vercel_portal.application"
-ASGI_APPLICATION = None
+del ASGI_APPLICATION  # noqa: F821 - Vercel prefers ASGI when it is set; serve through WSGI only
