@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "staff": {
+      "root": "labcore_django",
+      "framework": "django",
+      "entrypoint": "config.vercel_staff:application"
+    },
+    "portal": {
+      "root": "labcore_django",
+      "framework": "django",
+      "entrypoint": "config.vercel_portal:application"
+    }
+  },
+  "rewrites": [
+    { "source": "/portal", "destination": { "service": "portal" } },
+    { "source": "/portal/(.*)", "destination": { "service": "portal" } },
+    { "source": "/(.*)", "destination": { "service": "staff" } }
+  ]
+}
