@@ -41,7 +41,10 @@ def _type_or_404(slug):
 
 
 def _ctx(request, **extra):
-    return {"active_module": "billing", "doc_types": [(slug, Document.Type(t).label) for slug, t in TYPE_SLUGS.items()], **extra}
+    """Shared page context. Receipt pages mark "Receipts" as the open menu item (not "Billing")."""
+    match = getattr(request, "resolver_match", None)
+    menu = {"tab": "payments"} if match and (match.url_name or "").startswith("payment") else {}
+    return {"active_module": "billing", "doc_types": [(slug, Document.Type(t).label) for slug, t in TYPE_SLUGS.items()], **menu, **extra}
 
 
 # --------------------------------------------------------------------------- dashboard

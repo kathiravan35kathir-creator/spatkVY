@@ -21,11 +21,12 @@ as the database role `app_portal`, so row-level security limits it to the curren
 
 ## Setup (Windows, PowerShell)
 
-Requirements: Python 3.12, Docker Desktop.
+Requirements: Python 3.12, PostgreSQL 17 (Windows installer: `winget install PostgreSQL.PostgreSQL.17`; it runs as the
+service `postgresql-x64-17` on port 5432 and starts with the PC). Docker is optional (see below).
 
 ```powershell
 cd labcore_django
-docker compose -f docker-compose.dev.yml up -d          # Postgres on 127.0.0.1:5433, Redis on 6379
+# optional, instead of installed PostgreSQL: docker compose -f docker-compose.dev.yml up -d   (Postgres on 5433, Redis on 6379)
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 Copy-Item .env.example .env                              # then edit .env: SECRET_KEY, DEV_*_PASSWORD

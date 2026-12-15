@@ -391,3 +391,21 @@ class RoleEditView(PermissionRequiredMixin, View):
         from .modules import ACTION_LABELS, ACTIONS
         return render(request, "accounts/role_form.html", {"form": form, "group": group, "actions": [ACTION_LABELS[a] for a in ACTIONS],
                                                            "page_title": f"Edit role {group.name}" if group else "New role", "active_module": "roles"})
+
+
+def display_settings(request):
+    """Every signed-in person chooses their own text size; it is stored on their profile and applied on every page."""
+    from .models import StaffProfile
+    if not request.user.is_authenticated:
+        return redirect("accounts:login")
+    profile, _ = StaffProfile.objects.get_or_create(user=request.user)
+    if request.method == "POST":
+        size = request.POST.get("text_size", "")
+        if size in StaffProfile.TextSize.values:
+            profile.text_size = size
+            profile.save(update_fields=["text_size"])
+            messages.success(request, f"Text size set to {profile.get_text_size_display()}.")
+        return redirect("accounts:display")
+    return render(request, "accounts/display_settings.html", {
+        "page_title": "Screen and text size", "active_module": "settings", "current": profile.text_size,
+        "choices": StaffProfile.TextSize.choices})

@@ -4,6 +4,8 @@ The page is rendered with JavaScript disabled and every network request blocked,
 content is our own escaped template. Images (logo, signature, UPI QR) are inlined as data URIs.
 """
 import base64
+from functools import lru_cache
+from pathlib import Path
 import io
 from urllib.parse import quote
 
@@ -31,6 +33,22 @@ def _file_data_uri(stored):
     except (OSError, ValueError):
         return ""
     return f"data:{stored.content_type};base64,{base64.b64encode(data).decode()}"
+
+
+DEFAULT_LOGO = Path(settings.BASE_DIR) / "static" / "img" / "sparkvy-logo.jpeg"
+
+
+@lru_cache(maxsize=1)
+def _default_logo_uri() -> str:
+    try:
+        return "data:image/jpeg;base64," + base64.b64encode(DEFAULT_LOGO.read_bytes()).decode()
+    except OSError:
+        return ""
+
+
+def company_logo_uri(company) -> str:
+    """The logo uploaded in Settings → Company, else the SparkVy logo that ships with the app."""
+    return _file_data_uri(company.logo) or _default_logo_uri()
 
 
 def upi_qr(company, doc):
@@ -70,11 +88,11 @@ def document_html(doc, copy="original", template=None) -> str:
     return render_to_string("billing/pdf/document.html", {
         "doc": doc, "lines": doc.lines.all(), "company": company, "theme": template.design, "t": t,
         "copy_label": COPIES.get(copy, ""), "rates": rate_rows(doc), "words": amount_in_words(doc.total),
-        "logo": _file_data_uri(company.logo) if t["show_logo"] else "",
+        "logo": company_logo_uri(company) if t["show_logo"] else "",
         "signature": _file_data_uri(company.signature) if t["show_signature"] else "",
         "upi_qr": upi_qr(company, doc) if t["show_upi_qr"] else "",
         "pos_name": name_of(doc.place_of_supply), "company_state": name_of(company.state_code),
-        "page_size": t["page_size"],
+        "page_size": t["page_size"], "total_qty": sum((line.qty for line in doc.lines.all()), 0),
     })
 
 
@@ -84,7 +102,7 @@ def receipt_html(payment, allocations, template=None) -> str:
     t = template.values()
     return render_to_string("billing/pdf/receipt.html", {
         "payment": payment, "allocations": allocations, "company": company, "theme": template.design, "t": t,
-        "words": amount_in_words(payment.amount), "logo": _file_data_uri(company.logo) if t["show_logo"] else "",
+        "words": amount_in_words(payment.amount), "logo": company_logo_uri(company) if t["show_logo"] else "",
         "signature": _file_data_uri(company.signature) if t["show_signature"] else "", "page_size": t["page_size"],
     })
 

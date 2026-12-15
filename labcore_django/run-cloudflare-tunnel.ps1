@@ -2,7 +2,7 @@
 # The office server (run-office-server.ps1, port 8000) keeps running as before; this one uses port 8002.
 #   .\run-cloudflare-tunnel.ps1
 # The link (https://<random>.trycloudflare.com) changes every time this starts. Stop with Ctrl+C.
-# Needs: Docker Desktop running (database) and cloudflared installed (winget install Cloudflare.cloudflared).
+# Needs: the PostgreSQL service running (database) and cloudflared installed (winget install Cloudflare.cloudflared).
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 $python = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
@@ -10,10 +10,14 @@ $port = 8002
 $cloudflared = (Get-Command cloudflared -ErrorAction SilentlyContinue).Source
 if (-not $cloudflared) { $cloudflared = "C:\Program Files (x86)\cloudflared\cloudflared.exe" }
 
-$db = Test-NetConnection 127.0.0.1 -Port 5433 -WarningAction SilentlyContinue
+# PostgreSQL 17 runs as a Windows service ("postgresql-x64-17") on port 5432 and starts with the PC.
+$db = Test-NetConnection 127.0.0.1 -Port 5432 -WarningAction SilentlyContinue
 if (-not $db.TcpTestSucceeded) {
-    Write-Host "Starting the database (Docker Desktop must be running)..."
-    docker compose -f docker-compose.dev.yml up -d
+    Write-Host "The database is not running. Starting the PostgreSQL service..." -ForegroundColor Yellow
+    try { Start-Service postgresql-x64-17 -ErrorAction Stop } catch {
+        Write-Host "Could not start it from here. Open the Windows 'Services' app, start 'postgresql-x64-17', then run this again." -ForegroundColor Red
+        exit 1
+    }
 }
 
 # Start the tunnel first and read its public address from the log.

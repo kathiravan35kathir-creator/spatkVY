@@ -1,0 +1,46 @@
+/* SparkVy brand layer, from sparkvyresearchhub.com: SparkVy blue #004C91 (site menu bar, footer, headings) and the
+   logo orange #F07800. Blue carries the app; orange is only a thin accent line, never text (it is too light to read
+   on white) and never a whole button, so it is not mistaken for a warning. Loaded last; remove this file to undo. */
+:root{
+  --brand-blue:#004c91;--brand-blue-deep:#00315f;--brand-blue-light:#2a7bc8;--brand-orange:#f07800;
+  --primary:#004c91;--primary-2:#0a5fae;--accent:#0a66bd;--accent-soft:#e9f2fb;
+}
+body{font-family:"Segoe UI",Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,sans-serif}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:rgba(0,76,145,.32)}
+
+/* Sidebar: SparkVy blue, orange marker on the open page. */
+.sidebar{background:linear-gradient(180deg,var(--brand-blue-deep) 0%,var(--brand-blue) 100%)}
+.sidebar__brand{border-bottom:2px solid var(--brand-orange)}
+.brand-mark{color:var(--brand-blue);overflow:hidden}
+.brand-mark img{width:100%;height:100%;object-fit:contain;display:block}
+.brand-copy small{color:#ffc58a;letter-spacing:.4px;text-transform:none;font-size:calc(13.5px * var(--fs, 1))}
+.nav-item.is-active{background:rgba(255,255,255,.13);box-shadow:inset 3px 0 var(--brand-orange)}
+.nav-item.is-active i{color:#ffb766}
+.nav-label{color:#8fb0d6}
+.company-card{border-color:rgba(255,255,255,.12)}
+
+/* Page titles in brand blue with a short orange rule, like the website's section headings. */
+.page-heading h1{color:var(--brand-blue-deep)}
+.page-heading h1::after{content:"";display:block;width:34px;height:3px;margin-top:7px;border-radius:2px;background:var(--brand-orange)}
+.card-header h2,.detail-card h2,.form-section>div:first-child h2,.settings-card h2{color:var(--brand-blue-deep)}
+.settings-card:hover{border-color:var(--brand-blue-light)}
+
+/* Charts, tabs and the remaining teal bits follow the brand blue. */
+.chart-bars i{background:linear-gradient(180deg,var(--brand-blue-light),var(--brand-blue))}
+.metric-card:after{background:rgba(0,76,145,.05)}
+.tabs a.is-active{background:var(--brand-blue)}
+.field--checkbox input{accent-color:var(--brand-blue)}
+
+/* Sign-in page. */
+.auth-brand{background:linear-gradient(145deg,var(--brand-blue-deep),var(--brand-blue))}
+.auth-brand:after{border-color:rgba(255,255,255,.06)}
+.auth-brand .eyebrow{color:#ffc58a}
+.auth-brand .brand-mark{width:64px;height:64px;flex-basis:64px;border-radius:14px;border-bottom:3px solid var(--brand-orange)}
+.auth-card{border-top:3px solid var(--brand-blue)}
+.auth-tagline{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.1);color:#ffd4a6;font-size:calc(14px * var(--fs, 1));letter-spacing:.3px}
+
+/* Small helpers used by the purchase bill page. */
+.notice-block{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-bottom:12px}
+.notice-block .button{margin-left:auto}
+.header-link{margin-left:auto;align-self:center;white-space:nowrap}
+@media print{.page-heading h1::after{display:none}}

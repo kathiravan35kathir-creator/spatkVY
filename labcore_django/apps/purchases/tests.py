@@ -277,3 +277,39 @@ class PurchaseScreenTests(PurchaseScenario):
         self.assertTrue(self.owner.has_perm("purchases.cancel_bill"))
         self.assertTrue(self.acc.has_perm("purchases.post_bill"))
         self.assertFalse(self.tech.has_perm("purchases.view_bill"))
+
+
+class FirstSupplierTests(TestCase):
+    """Client report: "bills cannot be added". With no supplier the bill form could not be saved and the only
+    sign was a small field error. The page now says so and offers Add supplier, which comes back to the bill."""
+
+    @classmethod
+    def setUpTestData(cls):
+        setup_company()
+        cls.owner = make_staff(OWNER, "owner")
+
+    def setUp(self):
+        login_verified(self.client, self.owner)
+
+    def test_no_supplier_notice_and_round_trip(self):
+        new_bill = reverse("purchases:new")
+        page = self.client.get(new_bill)
+        self.assertContains(page, "No suppliers yet")
+        self.assertContains(page, "?type=supplier&next=")
+        form = self.client.get(reverse("parties:add") + f"?type=supplier&next={new_bill}")
+        self.assertContains(form, 'name="next"')
+        self.assertContains(form, 'value="supplier" selected')
+        data = {"party_name": "Chennai Chemicals", "party_type": "supplier", "phone_number": "9876500777", "business_type": "other",
+                "opening_balance": "0", "balance_type": "pay", "credit_limit": "0", "billing_country": "India", "is_active": "on", "next": new_bill}
+        response = self.client.post(reverse("parties:add"), data)
+        party = Party.objects.get(party_name="Chennai Chemicals")
+        self.assertRedirects(response, f"{new_bill}?supplier={party.pk}", fetch_redirect_response=False)
+        page = self.client.get(f"{new_bill}?supplier={party.pk}")
+        self.assertNotContains(page, "No suppliers yet")
+        self.assertContains(page, f'value="{party.pk}" selected')
+
+    def test_next_cannot_leave_the_site(self):
+        data = {"party_name": "Elsewhere", "party_type": "supplier", "phone_number": "9876500778", "business_type": "other",
+                "opening_balance": "0", "balance_type": "pay", "credit_limit": "0", "billing_country": "India", "next": "https://evil.example/x"}
+        response = self.client.post(reverse("parties:add"), data)
+        self.assertNotIn("evil.example", response["Location"])

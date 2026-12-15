@@ -177,8 +177,9 @@ def board(request):
 
 def _dashboard_context():
     from django.utils import timezone
+    counts = queries.dashboard_counts()
     return {
-        "counts": queries.dashboard_counts(),
+        "counts": counts, "pipeline": queries.live_pipeline(counts),
         "overdue_jobs": TestJob.objects.filter(queries.overdue_q()).select_related("sample__request").order_by("due_date")[:10],
         "recent_requests": SampleRequest.objects.prefetch_related("samples")[:8],
         "live_samples": queries.live_samples(), "live_events": queries.live_events(), "stages": queries.STAGES,

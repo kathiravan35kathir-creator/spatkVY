@@ -3,7 +3,7 @@ It is a draft for signing: staff print it, sign it and upload the signed PDF as 
 from django.template.loader import render_to_string
 from django.utils import timezone
 
-from apps.billing.pdf import _file_data_uri, html_to_pdf
+from apps.billing.pdf import _file_data_uri, company_logo_uri, html_to_pdf
 from apps.core.models import CompanyProfile, DocumentTemplate
 from apps.forms_builder import dynamic
 
@@ -18,7 +18,7 @@ def report_html(job, template=None) -> str:
         "intake_rows": [r for r in dynamic.display_rows(job.specs("intake"), job.intake_data) if r[3] != "file"],
         "result_rows": [r for r in dynamic.display_rows(job.specs("result"), job.result_data) if r[3] != "file"],
         "analyst": (job.assigned_to.get_full_name() or job.assigned_to.username) if job.assigned_to else "",
-        "logo": _file_data_uri(company.logo) if t["show_logo"] else "",
+        "logo": company_logo_uri(company) if t["show_logo"] else "",
         "signature": _file_data_uri(company.signature) if t["show_signature"] else "",
         "issued": timezone.localdate(), "page_size": t["page_size"],
     })

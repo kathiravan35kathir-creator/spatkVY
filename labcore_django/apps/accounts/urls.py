@@ -11,6 +11,7 @@ urlpatterns = [
     path("login/pin/forget/", views.PinForgetView.as_view(), name="pin_forget"),
     path("pin/", views.PinSetupView.as_view(), name="pin_setup"),
     path("devices/", views.MyDevicesView.as_view(), name="devices"),
+    path("display/", views.display_settings, name="display"),
     path("users/<int:pk>/devices/<uuid:device_id>/remove/", views.UserDeviceRevokeView.as_view(), name="user_device_remove"),
     path("login/otp/setup/", views.OTPSetupView.as_view(), name="otp_setup"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),

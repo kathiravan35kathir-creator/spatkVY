@@ -6,6 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from . import audit
@@ -25,6 +26,7 @@ def settings_home(request):
         ("Roles", "What each role can see and do.", "accounts:roles", user.has_perm("auth.view_group")),
         ("Test types", "Tests offered, their forms and prices.", "forms_builder:index", user.has_perm("forms_builder.view_testtype")),
         ("Activity log", "Who changed what, and when.", "core:audit", user.has_perm("core.view_auditlog")),
+        ("Screen and text size", "Make the letters bigger or smaller on your screen. Only your login changes.", "accounts:display", True),
         ("Sign-in PIN", "Open SparkVy with a 4–6 digit PIN on your own computers; see and remove PIN devices.", "accounts:devices", True),
         ("Change my password", "Your own sign-in password.", "accounts:password_change", True),
     ]
@@ -77,6 +79,14 @@ class TemplateForm(forms.Form):
 
     def option_fields(self):
         return [self[f"o_{o.key}"] for o in dt.options_for(self.template.kind)]
+
+    def option_groups(self):
+        """Options in sections (Look and colour, Header, Items table, ...), in a fixed order."""
+        order = [dt.LOOK, dt.HEADER, dt.TABLE, dt.TOTALS, "Report sections", "Options", dt.FOOTER]
+        groups = {}
+        for option in dt.options_for(self.template.kind):
+            groups.setdefault(option.group, []).append(self[f"o_{option.key}"])
+        return sorted(groups.items(), key=lambda g: order.index(g[0]) if g[0] in order else len(order))
 
     def clean_name(self):
         name = " ".join(self.cleaned_data["name"].split())
@@ -137,8 +147,11 @@ def template_edit(request, pk):
                 messages.success(request, f"Template “{template.name}” saved.")
             return redirect("core:template_edit", pk=template.pk)
     others = DocumentTemplate.objects.filter(kind=template.kind).exclude(pk=template.pk)
+    kind = dt.KINDS[template.kind]
     return render(request, "core/template_edit.html", {
-        "template": template, "form": form, "can_edit": can_edit, "others": others, "kind": dt.KINDS[template.kind],
+        "template": template, "form": form, "can_edit": can_edit, "others": others, "kind": kind,
+        "siblings": DocumentTemplate.objects.filter(kind=template.kind).order_by("-builtin", "name") if kind.family == "billing" else [],
+        "swatches": dt.SWATCHES,
         "page_title": f"{template.kind_label}: {template.name}", "active_module": "settings"})
 
 
@@ -170,6 +183,23 @@ def _preview_response(html):
     return response
 
 
+@permission_required("core.view_documenttemplate", raise_exception=True)
+def template_gallery(request, kind):
+    """Choose a design: every template of one kind as a small live picture, with a large preview beside it."""
+    if kind not in dt.KINDS or dt.KINDS[kind].family not in ("billing", "report"):
+        raise Http404
+    rows = list(DocumentTemplate.objects.filter(kind=kind).order_by("-is_default", "-builtin", "name"))
+    if not rows:
+        raise Http404
+    selected = next((r for r in rows if str(r.pk) == request.GET.get("selected")), rows[0])
+    designs = dt.designs_for(kind)
+    for row in rows:
+        row.description = designs.get(row.design, ("", ""))[1]
+    return render(request, "core/template_gallery.html", {
+        "kind": dt.KINDS[kind], "rows": rows, "selected": selected, "page_title": f"Choose a design: {dt.KINDS[kind].label}",
+        "active_module": "settings"})
+
+
 @require_POST
 @permission_required("core.change_documenttemplate", raise_exception=True)
 def template_make_default(request, pk):
@@ -181,6 +211,8 @@ def template_make_default(request, pk):
     messages.success(request, f"“{template.name}” is now used for every {template.kind_label.lower()}.")
     if request.POST.get("back") == "list":
         return redirect("core:templates")
+    if request.POST.get("back") == "gallery":
+        return redirect(f"{reverse('core:template_gallery', args=[template.kind])}?selected={template.pk}")
     return redirect("core:template_edit", pk=pk)
 
 

@@ -31,8 +31,23 @@ class StaffProfile(models.Model):
     must_change_password = models.BooleanField(default=False)
     password_changed_at = models.DateTimeField(null=True, blank=True)
 
+    class TextSize(models.TextChoices):
+        SMALL = "small", "Small"
+        NORMAL = "normal", "Normal"
+        LARGE = "large", "Large"
+        XLARGE = "xlarge", "Extra large"
+
+    text_size = models.CharField("Screen and text size", max_length=8, choices=TextSize.choices, default=TextSize.NORMAL,
+                                 help_text="Each person picks their own; it changes only their screen")
+
     def __str__(self):
         return f"{self.user.username} profile"
+
+
+def text_size_of(user) -> str:
+    if not getattr(user, "is_authenticated", False):
+        return StaffProfile.TextSize.NORMAL
+    return StaffProfile.objects.filter(user=user).values_list("text_size", flat=True).first() or StaffProfile.TextSize.NORMAL
 
 
 def must_change_password(user) -> bool:

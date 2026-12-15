@@ -4,6 +4,7 @@ from django.db.models import Q, Sum
 from decimal import Decimal
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 from apps.core.exports import ExcelExportMixin
@@ -39,8 +40,29 @@ class PartyListView(PermissionRequiredMixin, ExcelExportMixin, PartyQuerysetMixi
 
 class PartyCreateView(PermissionRequiredMixin, CreateView):
     permission_required="parties.add_party"; model=Party; form_class=PartyForm; template_name="parties/party_form.html"
-    def form_valid(self, form): form.instance.created_by=self.request.user; form.instance.updated_by=self.request.user; messages.success(self.request,"Party created successfully."); return super().form_valid(form)
-    def get_context_data(self, **kwargs): return {**super().get_context_data(**kwargs),"page_title":"Add Party","active_module":"parties","form_mode":"Create"}
+
+    def _next(self):
+        """Where to go back after saving, e.g. the purchase bill that needed a supplier. Only paths on this site."""
+        url = self.request.POST.get("next") or self.request.GET.get("next") or ""
+        return url if url.startswith("/") and url_has_allowed_host_and_scheme(url, allowed_hosts={self.request.get_host()}) else ""
+
+    def get_initial(self):
+        initial = super().get_initial()
+        if self.request.GET.get("type") in Party.PartyType.values:
+            initial["party_type"] = self.request.GET["type"]
+        return initial
+
+    def form_valid(self, form):
+        form.instance.created_by=self.request.user; form.instance.updated_by=self.request.user
+        response = super().form_valid(form)
+        messages.success(self.request, "Party created successfully.")
+        if self._next():
+            joiner = "&" if "?" in self._next() else "?"
+            key = "supplier" if self.object.party_type != Party.PartyType.CUSTOMER else "customer"
+            return redirect(f"{self._next()}{joiner}{key}={self.object.pk}")
+        return response
+
+    def get_context_data(self, **kwargs): return {**super().get_context_data(**kwargs),"page_title":"Add Party","active_module":"parties","form_mode":"Create","next_url":self._next()}
 
 class PartyDetailView(PermissionRequiredMixin, PartyQuerysetMixin, DetailView):
     permission_required="parties.view_party"; template_name="parties/party_detail.html"; context_object_name="party"

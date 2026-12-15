@@ -1,0 +1,13 @@
+<section class="flow card" aria-label="Live test pipeline:{% for s in pipeline %} {{ s.label }} {{ s.count }}{% if not forloop.last %},{% endif %}{% endfor %}">
+<header class="flow-head"><div><h2><span class="flow-beat" aria-hidden="true"></span> Live test pipeline</h2><p>Every test moving through the lab, stage by stage. Moves by itself as staff update tests.</p></div>
+<div class="flow-head__side"><span class="flow-live">LIVE</span><span class="flow-ago" data-updated-ago data-at="{{ now|date:'U' }}">Updated just now</span>{% if perms.lab.view_testjob %}<a href="{% url 'lab:board' %}?status=open">Open test tracker →</a>{% endif %}</div></header>
+<div class="flow-track">{% for s in pipeline %}{% if not forloop.first %}
+<svg class="flow-wire{% if s.count or s.jobs %} is-active{% endif %}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" data-wire="{{ s.key }}"><path class="flow-wire__base" d="M0 30 C55 30 45 70 100 70"/><path class="flow-wire__flow" d="M0 30 C55 30 45 70 100 70" pathLength="100"/><path class="flow-wire__pulse" d="M0 30 C55 30 45 70 100 70" pathLength="100"/></svg>{% endif %}
+<article class="flow-node flow-node--{{ s.key }}{% if s.count %} has-jobs{% endif %}" data-stage="{{ s.key }}">
+<span class="flow-port flow-port--in" aria-hidden="true"></span><span class="flow-port flow-port--out" aria-hidden="true"></span>
+<header><span class="flow-node__step">0{{ s.index }}</span><span class="flow-node__label">{{ s.label }}</span></header>
+<strong class="flow-node__count" data-count="{{ s.count }}">{{ s.count }}</strong>
+<p class="flow-node__hint">{{ s.hint }}{% if s.on_hold %} · <b class="flow-flag flow-flag--hold">{{ s.on_hold }} on hold</b>{% endif %}{% if s.overdue %} · <b class="flow-flag flow-flag--late">{{ s.overdue }} overdue</b>{% endif %}</p>
+<ul class="flow-chips">{% for job in s.jobs %}<li><a class="flow-chip{% if job.is_overdue %} is-overdue{% endif %}{% if job.status == 'on_hold' %} is-hold{% endif %}" data-job="{{ job.pk }}" data-name="{{ job.sample.sample_code }} · {{ job.test_name }}" href="{% url 'lab:job' job.pk %}" title="{{ job.job_code }} · {{ job.sample.request.customer_name }}{% if job.due_date %} · due {{ job.due_date|date:'d M' }}{% endif %}"><b>{{ job.sample.sample_code }}</b><span>{{ job.test_name|truncatechars:20 }}</span></a></li>{% empty %}<li class="flow-empty">Nothing here</li>{% endfor %}{% if s.more %}<li class="flow-more">+{{ s.more }} more</li>{% endif %}</ul>
+</article>{% endfor %}</div>
+</section>

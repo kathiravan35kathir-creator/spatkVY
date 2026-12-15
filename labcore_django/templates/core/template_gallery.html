@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading"><div><a class="text-link" href="{% url 'core:templates' %}">← Templates</a><h1>{{ kind.label }} designs</h1><p>Click a design to see it large on the right. “Use this design” makes it the one printed every time; “Customise” changes its colour, columns, header and footer.</p></div></section>
+<div class="gallery" data-gallery>
+<div class="gallery__grid" role="listbox" aria-label="Designs">
+{% for row in rows %}<button type="button" class="gallery__card{% if row.pk == selected.pk %} is-selected{% endif %}" role="option" aria-selected="{% if row.pk == selected.pk %}true{% else %}false{% endif %}"
+  data-preview="{% url 'core:template_preview' row.pk %}" data-edit="{% url 'core:template_edit' row.pk %}" data-default="{% url 'core:template_default' row.pk %}"
+  data-name="{{ row.name }}" data-in-use="{% if row.is_default %}1{% endif %}">
+<span class="tpl-thumb"><iframe src="{% url 'core:template_preview' row.pk %}" loading="lazy" tabindex="-1" aria-hidden="true" title=""></iframe></span>
+<span class="gallery__label"><strong>{{ row.name }}</strong>{% if row.is_default %}<span class="badge badge--ready">In use</span>{% elif row.options %}<span class="badge">Customised</span>{% endif %}</span>
+<small>{% if row.builtin %}{{ row.description }}{% else %}Your copy of {{ row.design_label }}{% endif %}</small></button>{% endfor %}
+</div>
+<section class="card gallery__preview"><header class="card-header"><div><h2 data-gallery-name>{{ selected.name }}</h2><p>Preview with sample data.</p></div>
+<div class="page-actions">{% if perms.core.change_documenttemplate %}<form method="post" action="{% url 'core:template_default' selected.pk %}" data-gallery-default{% if selected.is_default %} hidden{% endif %}>{% csrf_token %}<input type="hidden" name="back" value="gallery"><button class="button button--primary" type="submit">Use this design</button></form>
+<span class="badge badge--ready gallery__inuse" data-gallery-inuse{% if not selected.is_default %} hidden{% endif %}>In use</span>{% endif %}
+<a class="button button--secondary" href="{% url 'core:template_edit' selected.pk %}" data-gallery-edit>{% if perms.core.change_documenttemplate %}Customise{% else %}View{% endif %}</a></div></header>
+<iframe name="gallery-preview" title="Design preview" src="{% url 'core:template_preview' selected.pk %}" data-gallery-frame></iframe></section>
+</div>
+{% endblock %}

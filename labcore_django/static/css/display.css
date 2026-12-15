@@ -1,0 +1,62 @@
+/* Per-user text size (Settings → Screen and text size). Every text size in the staff stylesheets is written as
+   calc(<size> * var(--fs)), so the chosen size changes all text everywhere: menus, tables, forms, labels, hints. */
+html{--fs:1}
+html[data-text-size=small]{--fs:.9}
+html[data-text-size=large]{--fs:1.15}
+html[data-text-size=xlarge]{--fs:1.3}
+@media print{html{--fs:1}}
+
+.size-picker{overflow:hidden}
+.size-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:18px}
+.size-option{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;text-align:center;background:#fff}
+.size-option:hover{border-color:#aebbc9}
+.size-option input{position:absolute;opacity:0}
+.size-option.is-current{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.size-option__sample{font-weight:800;color:var(--primary);line-height:1}
+.size-option[data-size=small] .size-option__sample{font-size:20px}
+.size-option[data-size=normal] .size-option__sample{font-size:26px}
+.size-option[data-size=large] .size-option__sample{font-size:32px}
+.size-option[data-size=xlarge] .size-option__sample{font-size:38px}
+.size-option strong{font-size:calc(14px * var(--fs, 1))}
+.size-option small{font-size:calc(12px * var(--fs, 1));color:var(--muted)}
+.size-option:has(input:focus-visible){outline:3px solid rgba(13,148,136,.3);outline-offset:2px}
+.size-hint{padding:0 18px 14px;margin:0}
+@media (max-width:700px){.size-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Larger sizes: let toolbars wrap instead of cutting off, and keep long names tidy. */
+.list-toolbar{flex-wrap:wrap}
+.company-card strong{overflow:hidden;text-overflow:ellipsis}
+.topbar__actions .button{white-space:nowrap}
+/* Brand area and small fixed boxes grow with the text instead of clipping it. */
+.sidebar__brand{height:auto;min-height:72px;padding-block:10px}
+.brand-copy{overflow:hidden}
+.brand-copy strong,.brand-copy small{overflow:hidden;text-overflow:ellipsis}
+.brand-copy small{white-space:normal;line-height:1.25}
+.company-card{height:auto}
+.company-card strong{line-height:1.35;padding-bottom:1px}
+.avatar{width:calc(32px * var(--fs));height:calc(32px * var(--fs));flex:0 0 auto}
+.brand-mark{width:calc(38px * var(--fs));height:calc(38px * var(--fs));flex-basis:calc(38px * var(--fs))}
+.sidebar__brand,.company-card{flex-shrink:0}
+.brand-copy small{white-space:nowrap;font-size:calc(11px * min(var(--fs), 1.05))}
+
+/* ---- Layout that follows the text size: nothing spills out of the sidebar, cards or tables. */
+:root{--sidebar:min(calc(250px * var(--fs)), 300px)}
+.brand-copy small{white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.company-card strong{white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nav-item span{white-space:normal;line-height:1.25;min-width:0}
+.nav-item{white-space:normal}
+.button{white-space:nowrap}
+.kbd{line-height:1.45;padding:.05em .4em;vertical-align:middle}
+.live-stream li{grid-template-columns:calc(62px * var(--fs)) 1fr}
+.live-stream li.muted{display:block}
+.dashboard-grid table{min-width:0}
+.dashboard-grid th,.dashboard-grid td{overflow-wrap:anywhere}
+:root{--sidebar:clamp(250px, calc(250px * var(--fs)), 300px)}
+.sidebar .brand-copy small{font-size:calc(10.5px * min(var(--fs), 1.1));line-height:1.3;letter-spacing:.2px}
+.kbd{line-height:1.2;padding:0 .4em}
+.dashboard-grid th,.dashboard-grid td{overflow-wrap:normal}
+.dashboard-grid th{white-space:nowrap}
+.dashboard-grid:not(.dashboard-grid--wide){grid-template-columns:repeat(auto-fit,minmax(min(100%, calc(470px * var(--fs))),1fr))}
+
+/* Sidebar menu: still scrolls with the mouse wheel / touch, but without a visible scroll bar. */
+.sidebar .nav-list{scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
+.sidebar .nav-list::-webkit-scrollbar{display:none;width:0;height:0}

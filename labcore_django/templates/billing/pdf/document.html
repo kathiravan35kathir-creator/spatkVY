@@ -1,59 +1,15 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>{% if t.title %}{{ t.title }}{% else %}{{ doc.title }}{% endif %} {{ doc.number|default:"DRAFT" }}</title>
-<style>
-@page { size: {{ page_size }}; margin: {% if page_size == "A5" %}8mm{% else %}12mm{% endif %}; }
-* { box-sizing: border-box; }
-body { margin: 0; font-family: {{ t.font_stack|safe }}; color: #1f2937; font-size: {% if page_size == "A5" %}8.5pt{% else %}9.5pt{% endif %}; line-height: 1.35; --accent: {{ t.accent_color }}; }
-table { width: 100%; border-collapse: collapse; }
-th, td { padding: 4px 6px; vertical-align: top; }
-.num { text-align: right; white-space: nowrap; }
-.muted { color: #6b7280; }
-.small { font-size: 85%; }
-.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.head img.logo { max-height: 56px; max-width: 160px; }
-.company h1 { margin: 0 0 2px; font-size: 150%; color: var(--accent); }
-.doc-title { text-align: right; }
-.doc-title h2 { margin: 0; font-size: 140%; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
-.header-note { margin: 6px 0 0; padding: 4px 8px; border-left: 3px solid var(--accent); background: #f9fafb; font-size: 85%; }
-.copy { display: inline-block; margin-top: 3px; padding: 1px 6px; border: 1px solid currentColor; border-radius: 3px; font-size: 80%; }
-.parties { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
-.box { border: 1px solid #d1d5db; border-radius: 4px; padding: 6px 8px; }
-.box h3 { margin: 0 0 3px; font-size: 80%; text-transform: uppercase; letter-spacing: .06em; color: #6b7280; }
-.lines thead th { background: #f3f4f6; border-bottom: 2px solid var(--accent); text-align: left; font-size: 85%; }
-.lines td { border-bottom: 1px solid #e5e7eb; }
-.totals { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; margin-top: 8px; }
-.sum td { padding: 3px 6px; }
-.sum tr.grand td { border-top: 2px solid var(--accent); font-weight: 700; font-size: 115%; }
-.tax-table th { background: #f9fafb; font-size: 80%; text-align: right; }
-.tax-table th:first-child, .tax-table td:first-child { text-align: left; }
-.foot { display: grid; grid-template-columns: 1.3fr .7fr 1fr; gap: 10px; margin-top: 12px; align-items: end; }
-.qr img { width: 92px; height: 92px; }
-.sign { text-align: right; }
-.sign img { max-height: 48px; max-width: 150px; display: block; margin-left: auto; }
-.stamp { position: fixed; top: 40%; left: 15%; transform: rotate(-22deg); font-size: 60pt; font-weight: 800; color: rgba(220,38,38,.18); }
-.terms { white-space: pre-line; }
-.footer-text { white-space: pre-line; margin-top: 8px; text-align: center; }
-/* ---- designs */
-.theme-classic .company h1 { color: #111827; }
-.theme-modern .band { height: 6px; background: var(--accent); margin-bottom: 10px; border-radius: 3px; }
-.theme-modern .lines thead th { background: var(--accent); color: #fff; border: 0; }
-.theme-modern .box { border-color: var(--accent); background: #fafafa; }
-.theme-elegant .head { border-bottom: 1px solid var(--accent); padding-bottom: 8px; }
-.theme-elegant .doc-title h2 { text-transform: none; font-style: italic; letter-spacing: 0; font-size: 170%; }
-.theme-elegant .lines thead th { background: transparent; border-top: 1px solid var(--accent); border-bottom: 1px solid var(--accent); }
-.theme-elegant .box { border: 0; border-top: 1px solid var(--accent); border-radius: 0; }
-.theme-compact .parties { grid-template-columns: 1fr; gap: 5px; }
-.theme-compact .foot { grid-template-columns: 1fr 1fr; }
-.theme-compact .head img.logo { max-height: 36px; }
-</style></head>
-<body class="theme-{{ theme }}">
+<style>{% include "billing/pdf/_style.html" %}</style></head>
+<body class="theme-{{ theme }} tbl-{{ t.table_style }} align-{{ t.header_align }}">
 {% if doc.status == "cancelled" %}<div class="stamp">CANCELLED</div>{% elif doc.status == "draft" %}<div class="stamp">DRAFT</div>{% endif %}
 <div class="band"></div>
+<div class="top-title">{% if t.title %}{{ t.title }}{% else %}{{ doc.title }}{% endif %}</div>
 <div class="head">
   <div class="company">{% if logo %}<img class="logo" src="{{ logo }}" alt="">{% endif %}
     <h1>{{ company.legal_name }}</h1>
-    <div class="small">{{ company.address|linebreaksbr }}</div>
-    <div class="small">{% if company.phone %}Ph: {{ company.phone }}{% endif %}{% if company.email %} · {{ company.email }}{% endif %}{% if company.website %} · {{ company.website }}{% endif %}</div>
+    {% if t.show_company_contact %}<div class="small">{{ company.address|linebreaksbr }}</div>
+    <div class="small">{% if company.phone %}Ph: {{ company.phone }}{% endif %}{% if company.email %} · {{ company.email }}{% endif %}{% if company.website %} · {{ company.website }}{% endif %}</div>{% endif %}
     {% if t.header_note %}<div class="header-note">{{ t.header_note }}</div>{% endif %}
     <div class="small">{% if company.gstin %}<b>GSTIN:</b> {{ company.gstin }} · {% endif %}{% if company.pan %}PAN: {{ company.pan }} · {% endif %}State: {{ company_state }} ({{ company.state_code }})</div>
   </div>
@@ -85,6 +41,7 @@ th, td { padding: 4px 6px; vertical-align: top; }
     <tbody>{% for r in rates %}<tr><td>{{ r.rate|floatformat:"-2" }}%</td><td class="num">{{ r.taxable|floatformat:2 }}</td>{% if doc.is_interstate %}<td class="num">{{ r.igst|floatformat:2 }}</td>{% else %}<td class="num">{{ r.cgst|floatformat:2 }}</td><td class="num">{{ r.sgst|floatformat:2 }}</td>{% endif %}</tr>{% endfor %}</tbody></table>{% elif not doc.tax_applicable %}<p class="muted small">Composition / unregistered supplier: bill of supply, no GST charged.</p>{% endif %}
     {% if t.show_amount_words %}<p><b>Amount in words:</b> {{ words }}</p>{% endif %}</div>
   <table class="sum">
+    {% if t.show_total_qty %}<tr><td>Total quantity</td><td class="num">{{ total_qty|floatformat:"-3" }}</td></tr>{% endif %}
     <tr><td>Sub-total</td><td class="num">{{ doc.subtotal|floatformat:2 }}</td></tr>
     {% if doc.line_discount %}<tr><td>Line discounts</td><td class="num">− {{ doc.line_discount|floatformat:2 }}</td></tr>{% endif %}
     {% if doc.bill_discount %}<tr><td>Discount</td><td class="num">− {{ doc.bill_discount|floatformat:2 }}</td></tr>{% endif %}
@@ -97,11 +54,12 @@ th, td { padding: 4px 6px; vertical-align: top; }
     {% if doc.doc_type == "invoice" %}<tr><td><b>Balance due</b></td><td class="num"><b>{{ doc.balance_due|floatformat:2 }}</b></td></tr>{% endif %}
   </table>
 </div>
-<div class="foot">
+<div class="foot{% if t.show_receiver_sign %} with-receiver{% endif %}">
   <div>{% if company.bank_account_no and t.show_bank %}<div class="box"><h3>Bank details</h3>{{ company.bank_account_name|default:company.legal_name }}<br>{{ company.bank_name }}{% if company.bank_branch %}, {{ company.bank_branch }}{% endif %}<br>A/c {{ company.bank_account_no }} · IFSC {{ company.bank_ifsc }}{% if company.upi_id %}<br>UPI: {{ company.upi_id }}{% endif %}</div>{% endif %}
-    {% if doc.terms %}<div class="small terms" style="margin-top:6px"><b>Terms:</b>
+    {% if doc.terms and t.show_terms %}<div class="small terms" style="margin-top:6px"><b>Terms:</b>
 {{ doc.terms }}</div>{% endif %}{% if doc.notes %}<div class="small" style="margin-top:4px">{{ doc.notes|linebreaksbr }}</div>{% endif %}</div>
   <div class="qr">{% if upi_qr %}<img src="{{ upi_qr }}" alt="UPI QR"><div class="small muted">Scan to pay by UPI</div>{% endif %}</div>
+  {% if t.show_receiver_sign %}<div class="receiver"><div class="line"></div><div class="small">Receiver's signature</div></div>{% endif %}
   <div class="sign">For <b>{{ company.legal_name }}</b>{% if signature %}<img src="{{ signature }}" alt="">{% else %}<div style="height:44px"></div>{% endif %}<div class="small">{{ t.signatory_label }}</div></div>
 </div>
 {% if t.footer_text %}<p class="small muted footer-text">{{ t.footer_text }}</p>{% endif %}

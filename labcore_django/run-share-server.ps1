@@ -1,16 +1,20 @@
 # Shares the SparkVy staff site on the internet through ngrok, for people outside the office.
 # The office server (run-office-server.ps1, port 8000) keeps running as before; this one uses port 8002.
 #   .\run-share-server.ps1
-# Needs: Docker Desktop running (database) and ngrok signed in (ngrok config add-authtoken ...). Stop with Ctrl+C.
+# Needs: the PostgreSQL service running (database) and ngrok signed in (ngrok config add-authtoken ...). Stop with Ctrl+C.
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 $python = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
 $port = 8002
 
-$db = Test-NetConnection 127.0.0.1 -Port 5433 -WarningAction SilentlyContinue
+# PostgreSQL 17 runs as a Windows service ("postgresql-x64-17") on port 5432 and starts with the PC.
+$db = Test-NetConnection 127.0.0.1 -Port 5432 -WarningAction SilentlyContinue
 if (-not $db.TcpTestSucceeded) {
-    Write-Host "Starting the database (Docker Desktop must be running)..."
-    docker compose -f docker-compose.dev.yml up -d
+    Write-Host "The database is not running. Starting the PostgreSQL service..." -ForegroundColor Yellow
+    try { Start-Service postgresql-x64-17 -ErrorAction Stop } catch {
+        Write-Host "Could not start it from here. Open the Windows 'Services' app, start 'postgresql-x64-17', then run this again." -ForegroundColor Red
+        exit 1
+    }
 }
 
 # Start the tunnel first, so we know the public address before Django starts.

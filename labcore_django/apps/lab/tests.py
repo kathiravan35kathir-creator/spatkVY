@@ -127,3 +127,22 @@ class LabViewTests(TestCase):
         self.assertEqual(self.client.get(reverse("lab:job", args=[self.job.pk])).status_code, 200)
         self.assertEqual(self.client.post(reverse("lab:job_status", args=[self.job.pk]), {"new_status": "in_testing"}).status_code, 403)
         self.assertEqual(self.client.post(reverse("lab:job_results", args=[self.job.pk]), {"r-strength": "1"}).status_code, 403)
+
+
+class LivePipelineTests(TestCase):
+    """The dashboard's live test pipeline puts each test in the right stage and its counts match the summary cards."""
+
+    def test_stages_and_counts(self):
+        user = make_staff(OWNER, "owner")
+        waiting = make_job(user, received=False)
+        received = make_job(user)
+        testing = make_job(user); services.change_status(testing, S.IN_TESTING, user)
+        stages = {s["key"]: s for s in queries.live_pipeline(queries.dashboard_counts())}
+        self.assertEqual([j.pk for j in stages["awaiting"]["jobs"]], [waiting.pk])
+        self.assertEqual([j.pk for j in stages["received"]["jobs"]], [received.pk])
+        self.assertEqual([j.pk for j in stages["testing"]["jobs"]], [testing.pk])
+        self.assertEqual({k: s["count"] for k, s in stages.items()}, {"awaiting": 1, "received": 1, "testing": 1, "report_due": 0, "ready": 0})
+        login_verified(self.client, user)
+        response = self.client.get(reverse("core:dashboard_live"))
+        self.assertContains(response, "Live test pipeline")
+        self.assertContains(response, f'data-job="{testing.pk}"')

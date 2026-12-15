@@ -13,6 +13,7 @@ urlpatterns = [
     path("settings/company/", views.company_settings, name="company"),
     path("settings/templates/", tv.template_list, name="templates"),
     path("settings/templates/<int:pk>/", tv.template_edit, name="template_edit"),
+    path("settings/templates/choose/<slug:kind>/", tv.template_gallery, name="template_gallery"),
     path("settings/templates/<int:pk>/preview/", tv.template_preview, name="template_preview"),
     path("settings/templates/<int:pk>/default/", tv.template_make_default, name="template_default"),
     path("settings/templates/<int:pk>/copy/", tv.template_copy, name="template_copy"),

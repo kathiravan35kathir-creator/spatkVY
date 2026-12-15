@@ -35,7 +35,7 @@ class TemplateSettingsTests(TestCase):
             self.assertGreaterEqual(rows.filter(builtin=True).count(), 2, kind)
             self.assertEqual(rows.filter(is_default=True).count(), 1, kind)
         ensure_builtin_templates()  # idempotent
-        self.assertEqual(DocumentTemplate.objects.filter(kind="invoice").count(), 4)
+        self.assertEqual(DocumentTemplate.objects.filter(kind="invoice").count(), len(dt.DESIGNS["billing"]))
 
     def test_settings_pages_render(self):
         self.assertContains(self.client.get(reverse("core:settings")), "Templates")
@@ -149,3 +149,56 @@ class TemplateSettingsTests(TestCase):
         api.force_authenticate(self.owner)
         data = api.get("/api/v1/lookups/").json()["label_template"]
         self.assertEqual((data["label_size"], data["width_mm"], data["height_mm"]), ("100x50", 100, 50))
+
+
+class InvoiceDesignTests(TestCase):
+    """Vyapar-style designs: 8 billing designs, each prints every document and receipt; options change the print;
+    the gallery shows each design with a large preview; the editor shows its options in sections."""
+
+    def setUp(self):
+        ensure_builtin_templates()
+        self.owner = make_staff(OWNER, "boss")
+        login_verified(self.client, self.owner)
+
+    def test_at_least_six_designs_and_each_renders(self):
+        self.assertGreaterEqual(len(dt.DESIGNS["billing"]), 6)
+        for kind in ("invoice", "quotation", "receipt"):
+            for template in DocumentTemplate.objects.filter(kind=kind):
+                response = self.client.get(reverse("core:template_preview", args=[template.pk]))
+                self.assertEqual(response.status_code, 200, (kind, template.design))
+                self.assertContains(response, f"theme-{template.design}")
+                self.assertContains(response, "<table")
+
+    def test_options_change_the_print(self):
+        template = DocumentTemplate.objects.get(kind="invoice", design="classic")
+        url = reverse("core:template_preview", args=[template.pk])
+        data = form_data(template, accent_color="#b91c1c", table_style="grid", header_align="center", text_size="large",
+                         top_margin="30", show_receiver_sign=True, show_total_qty=True, show_terms=False)
+        html = self.client.post(url, data).content.decode()
+        for expected in ("--accent: #b91c1c", "tbl-grid", "align-center", "10.5pt", "+ 30mm", "Receiver's signature", "Total quantity"):
+            self.assertIn(expected, html)
+        self.assertNotIn("<b>Terms:</b>", html)
+        self.assertIn("<b>Terms:</b>", self.client.get(url).content.decode())
+
+    def test_gallery_and_choosing_a_design(self):
+        gallery = self.client.get(reverse("core:template_gallery", args=["invoice"]))
+        for name in ("Bold header", "GST boxed", "Minimal", "Professional"):
+            self.assertContains(gallery, name)
+        bold = DocumentTemplate.objects.get(kind="invoice", design="bold")
+        response = self.client.post(reverse("core:template_default", args=[bold.pk]), {"back": "gallery"})
+        self.assertRedirects(response, reverse("core:template_gallery", args=["invoice"]) + f"?selected={bold.pk}")
+        self.assertEqual(DocumentTemplate.for_kind("invoice").design, "bold")
+        self.assertEqual(self.client.get(reverse("core:template_gallery", args=["label"])).status_code, 404)
+
+    def test_editor_sections_and_swatches(self):
+        template = DocumentTemplate.objects.get(kind="invoice", design="gst")
+        page = self.client.get(reverse("core:template_edit", args=[template.pk]))
+        for text in ("Look and colour", "Items table", "Footer and signature", "data-swatch=\"#004c91\"", "data-live-preview", "design-strip"):
+            self.assertContains(page, text)
+
+    def test_company_logo_everywhere_without_an_upload(self):
+        template = DocumentTemplate.objects.get(kind="invoice", design="modern")
+        self.assertContains(self.client.get(reverse("core:template_preview", args=[template.pk])), "data:image/jpeg;base64,")
+        page = self.client.get(reverse("core:settings"))
+        self.assertContains(page, "img/sparkvy-mark.svg")
+        self.assertContains(page, 'rel="icon"')

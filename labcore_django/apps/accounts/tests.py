@@ -117,3 +117,20 @@ class UserManagementTests(TestCase):
     def test_lab_staff_cannot_manage_users(self):
         login_verified(self.client, make_staff(LAB_STAFF, "tech"))
         self.assertEqual(self.client.get(reverse("accounts:users")).status_code, 403)
+
+
+class TextSizeTests(TestCase):
+    """Settings → Screen and text size: each person's own choice, applied to their pages only."""
+
+    def test_each_user_keeps_their_own_size(self):
+        owner, staff = make_staff(OWNER, "owner"), make_staff(LAB_STAFF, "lab")
+        login_verified(self.client, owner)
+        self.assertContains(self.client.get(reverse("core:settings")), reverse("accounts:display"))
+        self.assertContains(self.client.get(reverse("accounts:display")), 'value="normal" checked')
+        self.client.post(reverse("accounts:display"), {"text_size": "xlarge"})
+        self.assertContains(self.client.get(reverse("core:settings")), 'data-text-size="xlarge"')
+        self.client.post(reverse("accounts:display"), {"text_size": "huge"})  # unknown value is ignored
+        self.assertContains(self.client.get(reverse("core:settings")), 'data-text-size="xlarge"')
+        other = self.client_class()
+        login_verified(other, staff)
+        self.assertContains(other.get(reverse("core:settings")), 'data-text-size="normal"')

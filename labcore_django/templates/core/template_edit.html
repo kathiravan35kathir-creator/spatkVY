@@ -1,20 +1,29 @@
 {% extends "base.html" %}{% block content %}
-<section class="page-heading page-heading--actions"><div><a class="text-link" href="{% url 'core:templates' %}">← Templates</a><h1>{{ template.name }} {% if template.is_default %}<span class="badge badge--ready">Default</span>{% endif %}</h1><p>{{ kind.label }} · {{ template.design_label }}{% if template.builtin %} · built-in{% endif %}. {{ kind.description }}</p></div>
-<div class="page-actions">{% if can_edit %}{% if not template.is_default %}<form method="post" action="{% url 'core:template_default' template.pk %}">{% csrf_token %}<button class="button button--primary" type="submit">Use as default</button></form>{% endif %}
+<section class="page-heading page-heading--actions"><div><a class="text-link" href="{% if siblings %}{% url 'core:template_gallery' template.kind %}?selected={{ template.pk }}{% else %}{% url 'core:templates' %}{% endif %}">← {% if siblings %}All {{ kind.label|lower }} designs{% else %}Templates{% endif %}</a><h1>{{ template.name }} {% if template.is_default %}<span class="badge badge--ready">In use</span>{% endif %}</h1><p>{{ kind.label }} · {{ template.design_label }}{% if template.builtin %} · built-in{% endif %}. {{ kind.description }}</p></div>
+<div class="page-actions">{% if can_edit %}{% if not template.is_default %}<form method="post" action="{% url 'core:template_default' template.pk %}">{% csrf_token %}<button class="button button--primary" type="submit">Use this design</button></form>{% endif %}
 {% if perms.core.add_documenttemplate %}<form method="post" action="{% url 'core:template_copy' template.pk %}">{% csrf_token %}<button class="button button--secondary" type="submit">Make a copy</button></form>{% endif %}
 {% if template.builtin and template.options %}<form method="post" action="{% url 'core:template_reset' template.pk %}" data-confirm="Put this template back to its original settings?">{% csrf_token %}<button class="button button--secondary" type="submit">Reset to original</button></form>{% endif %}
 {% if not template.builtin and not template.is_default and perms.core.delete_documenttemplate %}<form method="post" action="{% url 'core:template_delete' template.pk %}" data-confirm="Delete this template?">{% csrf_token %}<button class="button button--danger" type="submit">Delete</button></form>{% endif %}{% endif %}</div></section>
+
+{% if siblings %}<nav class="card design-strip" aria-label="Other designs">{% for s in siblings %}<a class="design-strip__item{% if s.pk == template.pk %} is-current{% endif %}" href="{% url 'core:template_edit' s.pk %}"{% if s.pk == template.pk %} aria-current="page"{% endif %}>
+<span class="tpl-thumb tpl-thumb--small"><iframe src="{% url 'core:template_preview' s.pk %}" loading="lazy" tabindex="-1" aria-hidden="true" title=""></iframe></span>
+<span class="design-strip__name">{{ s.name }}{% if s.is_default %} <b class="dot" title="In use"></b>{% endif %}</span></a>{% endfor %}</nav>{% endif %}
+
 <div class="tpl-editor">
-<form method="post" class="card entity-form tpl-form" novalidate>{% csrf_token %}
+<form method="post" class="card entity-form tpl-form" novalidate{% if can_edit %} data-live-preview{% endif %}>{% csrf_token %}
 {% if form.non_field_errors %}<div class="alert alert--error">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
-<div class="form-panel__body">{% if template.builtin %}<p class="hint">Built-in templates keep their name and design. To use a different name or design, make a copy.</p>{% endif %}
+<div class="form-panel__body">{% if template.builtin %}<p class="hint">Built-in designs keep their name. Change anything below; “Reset to original” brings the design back. To keep this one as it is, make a copy and change the copy.</p>{% endif %}
 <div class="form-grid">{% include "partials/field.html" with field=form.name %}{% include "partials/field.html" with field=form.design %}</div>
-{% if form.placeholders %}<p class="hint">Fields you can use in the text: <code>{{ form.placeholders }}</code></p>{% endif %}
-<div class="form-grid">{% for field in form.option_fields %}{% include "partials/field.html" %}{% endfor %}</div></div>
-{% if can_edit %}<div class="form-footer"><button class="button button--secondary" type="submit" formaction="{% url 'core:template_preview' template.pk %}" formtarget="tpl-preview">Preview changes</button><button class="button button--primary" type="submit">Save</button></div>{% endif %}
+{% if form.placeholders %}<p class="hint">Fields you can use in the text: <code>{{ form.placeholders }}</code></p>{% endif %}</div>
+{% for group, fields in form.option_groups %}<details class="opt-group"{% if forloop.counter <= 2 %} open{% endif %}><summary>{{ group }}<small>{{ fields|length }}</small></summary>
+<div class="form-grid">{% for field in fields %}{% if field.name == "o_accent_color" %}<div class="field field--wide colour-field"><label for="{{ field.id_for_label }}"><span>{{ field.label }}</span></label>
+<div class="colour-row">{{ field }}<div class="swatches" role="group" aria-label="Ready colours">{% for c in swatches %}<button type="button" class="swatch" style="--sw:{{ c }}" data-swatch="{{ c }}" data-target="{{ field.id_for_label }}" aria-label="Colour {{ c }}"{% if not can_edit %} disabled{% endif %}></button>{% endfor %}</div></div>
+{% if field.help_text %}<em>{{ field.help_text }}</em>{% endif %}{% for error in field.errors %}<small>{{ error }}</small>{% endfor %}</div>
+{% else %}{% include "partials/field.html" %}{% endif %}{% endfor %}</div></details>{% endfor %}
+{% if can_edit %}<div class="form-footer"><button class="button button--secondary" type="submit" formaction="{% url 'core:template_preview' template.pk %}" formtarget="tpl-preview" data-preview-button>Refresh preview</button><button class="button button--primary" type="submit">Save</button></div>{% endif %}
 </form>
-<section class="card tpl-preview"><header class="card-header"><div><h2>Preview</h2><p>Sample data. Press “Preview changes” to see unsaved edits.</p></div></header>
+<section class="card tpl-preview"><header class="card-header"><div><h2>Live preview</h2><p data-preview-status>Sample data. Every change you make shows here at once; press Save to keep it.</p></div></header>
 <iframe name="tpl-preview" title="Template preview" src="{% url 'core:template_preview' template.pk %}"></iframe></section>
 </div>
-{% if others %}<section class="card pad section-gap"><h2>Other {{ kind.label|lower }} templates</h2><p>{% for o in others %}<a class="text-link" href="{% url 'core:template_edit' o.pk %}">{{ o.name }}</a>{% if o.is_default %} (default){% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</p></section>{% endif %}
+{% if others and not siblings %}<section class="card pad section-gap"><h2>Other {{ kind.label|lower }} templates</h2><p>{% for o in others %}<a class="text-link" href="{% url 'core:template_edit' o.pk %}">{{ o.name }}</a>{% if o.is_default %} (default){% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</p></section>{% endif %}
 {% endblock %}

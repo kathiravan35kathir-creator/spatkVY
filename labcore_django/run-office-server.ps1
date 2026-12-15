@@ -6,11 +6,14 @@ Set-Location $PSScriptRoot
 $env:DJANGO_SETTINGS_MODULE = "config.settings.lan"
 $python = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
 
-# PostgreSQL runs in Docker Desktop on port 5433.
-$db = Test-NetConnection 127.0.0.1 -Port 5433 -WarningAction SilentlyContinue
+# PostgreSQL 17 runs as a Windows service ("postgresql-x64-17") on port 5432 and starts with the PC.
+$db = Test-NetConnection 127.0.0.1 -Port 5432 -WarningAction SilentlyContinue
 if (-not $db.TcpTestSucceeded) {
-    Write-Host "Starting the database (Docker Desktop must be running)..."
-    docker compose -f docker-compose.dev.yml up -d
+    Write-Host "The database is not running. Starting the PostgreSQL service..." -ForegroundColor Yellow
+    try { Start-Service postgresql-x64-17 -ErrorAction Stop } catch {
+        Write-Host "Could not start it from here. Open the Windows 'Services' app, start 'postgresql-x64-17', then run this again." -ForegroundColor Red
+        exit 1
+    }
 }
 
 & $python manage.py migrate --noinput

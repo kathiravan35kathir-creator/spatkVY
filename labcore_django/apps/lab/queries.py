@@ -115,3 +115,45 @@ def live_events(limit=15):
                        "status": "received", "text": f"Sample received ({sample.material})", "by": who, "note": ""})
     events.sort(key=lambda e: e["at"], reverse=True)
     return events[:limit]
+
+
+# ---- live test pipeline (dashboard) -------------------------------------------------------------------------------
+PIPELINE = [  # (key, label, hint)  -- counts match the metric cards above the pipeline
+    ("awaiting", "Awaiting sample", "Form sent, sample not here yet"),
+    ("received", "Received", "Sample in lab, test not started"),
+    ("testing", "In testing", "Analysis running"),
+    ("report_due", "Report due", "Test done, report to upload"),
+    ("ready", "Report ready", "Uploaded in the last 7 days"),
+]
+
+
+def pipeline_stage(job) -> str:
+    if job.status == S.PENDING:
+        return "awaiting" if not job.sample.received_at else "received"
+    if job.status in (S.IN_TESTING, S.ON_HOLD):
+        return "testing"
+    if job.status == S.COMPLETED:
+        return "report_due"
+    return "ready"
+
+
+def live_pipeline(counts, per_stage=6):
+    """Tests flowing through the lab, grouped by stage, for the dashboard's live pipeline."""
+    since = timezone.now() - timezone.timedelta(days=7)
+    jobs = (TestJob.objects.filter(is_deleted=False)
+            .filter(Q(status__in=TestJob.OPEN_STATUSES) | Q(status=S.REPORT_UPLOADED, report_uploaded_at__gte=since))
+            .select_related("sample__request").order_by("due_date", "job_code"))
+    groups = {key: [] for key, _l, _h in PIPELINE}
+    for job in jobs:
+        groups[pipeline_stage(job)].append(job)
+    groups["ready"].sort(key=lambda j: j.report_uploaded_at, reverse=True)
+    totals = {"awaiting": counts["awaiting_sample"], "received": counts["pending"], "testing": counts["in_testing"],
+              "report_due": counts["completed"], "ready": len(groups["ready"])}
+    stages = []
+    for i, (key, label, hint) in enumerate(PIPELINE):
+        items = groups[key]
+        on_hold = sum(1 for j in items if j.status == S.ON_HOLD)
+        stages.append({"key": key, "index": i + 1, "label": label, "hint": hint, "count": totals[key],
+                       "jobs": items[:per_stage], "more": max(len(items) - per_stage, 0), "on_hold": on_hold,
+                       "overdue": sum(1 for j in items if j.is_overdue)})
+    return stages

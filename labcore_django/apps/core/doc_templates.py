@@ -30,6 +30,7 @@ class Option:
     help: str = ""
     max_length: int = 0
     choices: tuple = ()
+    group: str = "Options"
 
 
 @dataclass(frozen=True)
@@ -43,34 +44,46 @@ class Kind:
 
 
 # ---- options per family ------------------------------------------------------------------------------------
+LOOK, HEADER, TABLE, TOTALS, FOOTER = "Look and colour", "Header", "Items table", "Totals and payment", "Footer and signature"
+SWATCHES = ("#004c91", "#1f2937", "#0f766e", "#15803d", "#7c2d12", "#b91c1c", "#6d28d9", "#c2410c", "#0e7490", "#be185d")
 PRINT_OPTIONS = [
-    Option("accent_color", "Main colour", "colour", "Headings, lines and table headers."),
-    Option("font", "Font", "choice", choices=tuple((k, v[0]) for k, v in FONTS.items())),
-    Option("page_size", "Paper size", "choice", choices=tuple(PAGE_SIZES)),
-    Option("title", "Title on the page", "text", "Leave blank to use the standard title.", 40),
-    Option("header_note", "Note under the header", "text", "For example an accreditation or registration number.", 200),
-    Option("footer_text", "Footer text", "textarea", "Printed at the bottom of every copy.", 400),
-    Option("show_logo", "Show company logo", "bool"),
-    Option("show_signature", "Show signature image", "bool"),
-    Option("signatory_label", "Signature caption", "text", "", 60),
+    Option("accent_color", "Main colour", "colour", "Headings, lines and table headers.", group=LOOK),
+    Option("font", "Font", "choice", choices=tuple((k, v[0]) for k, v in FONTS.items()), group=LOOK),
+    Option("page_size", "Paper size", "choice", choices=tuple(PAGE_SIZES), group=LOOK),
+    Option("title", "Title on the page", "text", "Leave blank to use the standard title.", 40, group=HEADER),
+    Option("header_note", "Note under the header", "text", "For example an accreditation or registration number.", 200, group=HEADER),
+    Option("show_logo", "Show company logo", "bool", group=HEADER),
+    Option("footer_text", "Footer text", "textarea", "Printed at the bottom of every copy.", 400, group=FOOTER),
+    Option("show_signature", "Show signature image", "bool", group=FOOTER),
+    Option("signatory_label", "Signature caption", "text", "", 60, group=FOOTER),
 ]
 BILLING_OPTIONS = PRINT_OPTIONS + [
-    Option("show_bank", "Show bank details", "bool"),
-    Option("show_upi_qr", "Show UPI payment QR", "bool", "Invoices and proformas with an amount due."),
-    Option("show_hsn", "Show SAC/HSN column", "bool"),
-    Option("show_discount", "Show discount column", "bool"),
-    Option("show_tax_summary", "Show GST rate summary", "bool"),
-    Option("show_amount_words", "Show amount in words", "bool"),
+    Option("text_size", "Print text size", "choice", choices=(("small", "Small"), ("normal", "Normal"), ("large", "Large")), group=LOOK),
+    Option("table_style", "Item table style", "choice", group=LOOK,
+           choices=(("lines", "Lines between rows"), ("striped", "Striped rows"), ("grid", "Full grid (boxed)"))),
+    Option("header_align", "Company name position", "choice", choices=(("left", "Left, title on the right"), ("center", "Centred")), group=HEADER),
+    Option("show_company_contact", "Show company address and phone", "bool", group=HEADER),
+    Option("top_margin", "Space at the top for letterhead", "choice", "For printing on pre-printed letterhead paper.", group=HEADER,
+           choices=(("0", "None"), ("20", "20 mm"), ("30", "30 mm"), ("40", "40 mm"), ("50", "50 mm"))),
+    Option("show_hsn", "Show SAC/HSN column", "bool", group=TABLE),
+    Option("show_discount", "Show discount column", "bool", group=TABLE),
+    Option("show_total_qty", "Show total quantity", "bool", group=TABLE),
+    Option("show_tax_summary", "Show GST rate summary", "bool", group=TOTALS),
+    Option("show_amount_words", "Show amount in words", "bool", group=TOTALS),
+    Option("show_bank", "Show bank details", "bool", group=TOTALS),
+    Option("show_upi_qr", "Show UPI payment QR", "bool", "Invoices and proformas with an amount due.", group=TOTALS),
+    Option("show_terms", "Show terms and conditions", "bool", group=FOOTER),
+    Option("show_receiver_sign", "Show receiver's signature box", "bool", group=FOOTER),
 ]
 REPORT_OPTIONS = PRINT_OPTIONS + [
-    Option("show_customer", "Show customer details", "bool"),
-    Option("show_sample", "Show sample details", "bool"),
-    Option("show_intake", "Show customer's form answers", "bool"),
-    Option("show_dates", "Show received / tested dates", "bool"),
-    Option("show_analyst", "Show analyst name", "bool"),
-    Option("show_notes", "Show lab notes", "bool"),
-    Option("signatory_name", "Signatory name and designation", "text", "e.g. Dr. A. Kumar, Technical Manager", 120),
-    Option("disclaimer", "Disclaimer", "textarea", "Printed above the footer.", 1000),
+    Option("show_customer", "Show customer details", "bool", group="Report sections"),
+    Option("show_sample", "Show sample details", "bool", group="Report sections"),
+    Option("show_intake", "Show customer's form answers", "bool", group="Report sections"),
+    Option("show_dates", "Show received / tested dates", "bool", group="Report sections"),
+    Option("show_analyst", "Show analyst name", "bool", group="Report sections"),
+    Option("show_notes", "Show lab notes", "bool", group="Report sections"),
+    Option("signatory_name", "Signatory name and designation", "text", "e.g. Dr. A. Kumar, Technical Manager", 120, group=FOOTER),
+    Option("disclaimer", "Disclaimer", "textarea", "Printed above the footer.", 1000, group=FOOTER),
 ]
 LABEL_OPTIONS = [
     Option("label_size", "Label size", "choice", choices=tuple(LABEL_SIZES)),
@@ -119,7 +132,9 @@ GROUPS = [
 _PRINT_BASE = {"font": "sans", "page_size": "A4", "title": "", "header_note": "", "footer_text": "This is a computer-generated document.",
                "show_logo": True, "show_signature": True, "signatory_label": "Authorised signatory"}
 _BILLING_BASE = {**_PRINT_BASE, "show_bank": True, "show_upi_qr": True, "show_hsn": True, "show_discount": True,
-                 "show_tax_summary": True, "show_amount_words": True}
+                 "show_tax_summary": True, "show_amount_words": True, "text_size": "normal", "table_style": "lines",
+                 "header_align": "left", "show_company_contact": True, "top_margin": "0", "show_total_qty": False,
+                 "show_terms": True, "show_receiver_sign": False}
 _REPORT_BASE = {**_PRINT_BASE, "footer_text": "This report relates only to the sample tested. It shall not be reproduced except in full "
                                               "without written approval of the laboratory.",
                 "show_customer": True, "show_sample": True, "show_intake": True, "show_dates": True, "show_analyst": True,
@@ -133,6 +148,13 @@ DESIGNS = {
         "modern": ("Modern", "Coloured band and table headers.", {**_BILLING_BASE, "accent_color": "#0f766e"}),
         "elegant": ("Elegant", "Serif headings, thin coloured rules.", {**_BILLING_BASE, "accent_color": "#7c2d12", "font": "serif"}),
         "compact": ("Compact", "A5, smaller type, one column of parties.", {**_BILLING_BASE, "accent_color": "#172b57", "page_size": "A5"}),
+        "bold": ("Bold header", "Solid colour header with the company name in white.",
+                 {**_BILLING_BASE, "accent_color": "#004c91", "table_style": "striped"}),
+        "gst": ("GST boxed", "The familiar Indian tax-invoice grid: every part in a box.",
+                {**_BILLING_BASE, "accent_color": "#1f2937", "table_style": "grid", "show_receiver_sign": True, "show_total_qty": True}),
+        "minimal": ("Minimal", "No boxes, plenty of white space, a large total.", {**_BILLING_BASE, "accent_color": "#0e7490"}),
+        "stripe": ("Professional", "Colour side bar and title block, striped rows.",
+                   {**_BILLING_BASE, "accent_color": "#6d28d9", "table_style": "striped"}),
     },
     "report": {
         "standard": ("Standard", "Clean report with sections.", {**_REPORT_BASE, "accent_color": "#172b57"}),

@@ -77,14 +77,14 @@ def render_preview(template) -> str:
 
 
 def _report_preview(template):
-    from apps.billing.pdf import _file_data_uri
+    from apps.billing.pdf import _file_data_uri, company_logo_uri
     t = template.values()
     company = CompanyProfile.get()
     job, intake, results = _sample_job()
     return render_to_string("lab/pdf/report.html", {
         "job": job, "sample": job.sample, "req": job.sample.request, "company": company, "t": t, "theme": template.design,
         "intake_rows": intake, "result_rows": results, "analyst": "A. Kumar",
-        "logo": _file_data_uri(company.logo) if t["show_logo"] else "", "signature": _file_data_uri(company.signature) if t["show_signature"] else "",
+        "logo": company_logo_uri(company) if t["show_logo"] else "", "signature": _file_data_uri(company.signature) if t["show_signature"] else "",
         "issued": timezone.localdate(), "page_size": t["page_size"]})
 
 

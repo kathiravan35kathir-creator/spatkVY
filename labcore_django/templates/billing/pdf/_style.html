@@ -1,0 +1,114 @@
+{# Shared look of every billing print (invoice, quotation, ..., receipt). Options come from Settings → Templates (t). #}
+@page { size: {{ page_size }}; margin: {% if page_size == "A5" %}8mm{% else %}12mm{% endif %}; {% if t.top_margin and t.top_margin != "0" %}margin-top: calc({% if page_size == "A5" %}8mm{% else %}12mm{% endif %} + {{ t.top_margin }}mm);{% endif %} }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: {{ t.font_stack|safe }}; color: #1f2937; line-height: 1.35; --accent: {{ t.accent_color }};
+  font-size: {% if page_size == "A5" %}{% if t.text_size == "small" %}7.5pt{% elif t.text_size == "large" %}9.5pt{% else %}8.5pt{% endif %}{% else %}{% if t.text_size == "small" %}8.5pt{% elif t.text_size == "large" %}10.5pt{% else %}9.5pt{% endif %}{% endif %}; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 4px 6px; vertical-align: top; }
+.num { text-align: right; white-space: nowrap; }
+.muted { color: #6b7280; }
+.small { font-size: 85%; }
+.top-title { display: none; }
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.head img.logo { max-height: 56px; max-width: 160px; }
+.company h1 { margin: 0 0 2px; font-size: 150%; color: var(--accent); }
+.doc-title { text-align: right; }
+.doc-title h2 { margin: 0; font-size: 140%; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+.header-note { margin: 6px 0 0; padding: 4px 8px; border-left: 3px solid var(--accent); background: #f9fafb; font-size: 85%; }
+.copy { display: inline-block; margin-top: 3px; padding: 1px 6px; border: 1px solid currentColor; border-radius: 3px; font-size: 80%; }
+.parties { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.box { border: 1px solid #d1d5db; border-radius: 4px; padding: 6px 8px; }
+.box h3 { margin: 0 0 3px; font-size: 80%; text-transform: uppercase; letter-spacing: .06em; color: #6b7280; }
+.lines thead th { background: #f3f4f6; border-bottom: 2px solid var(--accent); text-align: left; font-size: 85%; }
+.lines td { border-bottom: 1px solid #e5e7eb; }
+.totals { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; margin-top: 8px; }
+.sum td { padding: 3px 6px; }
+.sum tr.grand td { border-top: 2px solid var(--accent); font-weight: 700; font-size: 115%; }
+.tax-table th { background: #f9fafb; font-size: 80%; text-align: right; }
+.tax-table th:first-child, .tax-table td:first-child { text-align: left; }
+.foot { display: grid; grid-template-columns: 1.3fr .7fr 1fr; gap: 10px; margin-top: 12px; align-items: end; }
+.foot.with-receiver { grid-template-columns: 1.2fr .6fr .8fr .9fr; }
+.qr img { width: 92px; height: 92px; }
+.sign { text-align: right; }
+.sign img { max-height: 48px; max-width: 150px; display: block; margin-left: auto; }
+.receiver { text-align: center; }
+.receiver .line { height: 44px; border-bottom: 1px solid #9ca3af; margin-bottom: 3px; }
+.stamp { position: fixed; top: 40%; left: 15%; transform: rotate(-22deg); font-size: 60pt; font-weight: 800; color: rgba(220,38,38,.18); }
+.terms { white-space: pre-line; }
+.footer-text { white-space: pre-line; margin-top: 8px; text-align: center; }
+
+/* ---- header alignment */
+.align-center .head { flex-direction: column; align-items: center; text-align: center; }
+.align-center .doc-title { text-align: center; }
+.align-center .header-note { border-left: 0; border-top: 2px solid var(--accent); }
+
+/* ---- item table styles */
+.tbl-striped .lines td { border-bottom: 0; }
+.tbl-striped .lines tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--accent) 8%, #fff); }
+.tbl-grid .lines th, .tbl-grid .lines td { border: 1px solid #9ca3af; }
+.tbl-grid .lines thead th { border-bottom: 2px solid var(--accent); }
+
+/* ---- designs */
+.theme-classic .company h1 { color: #111827; }
+
+.theme-modern .band { height: 6px; background: var(--accent); margin-bottom: 10px; border-radius: 3px; }
+.theme-modern .lines thead th { background: var(--accent); color: #fff; border-color: var(--accent); }
+.theme-modern .box { border-color: var(--accent); background: #fafafa; }
+
+.theme-elegant .head { border-bottom: 1px solid var(--accent); padding-bottom: 8px; }
+.theme-elegant .doc-title h2 { text-transform: none; font-style: italic; letter-spacing: 0; font-size: 170%; }
+.theme-elegant .lines thead th { background: transparent; border-top: 1px solid var(--accent); border-bottom: 1px solid var(--accent); }
+.theme-elegant .box { border: 0; border-top: 1px solid var(--accent); border-radius: 0; }
+
+.theme-compact .parties { grid-template-columns: 1fr; gap: 5px; }
+.theme-compact .foot { grid-template-columns: 1fr 1fr; }
+.theme-compact .head img.logo { max-height: 36px; }
+
+/* Bold header: solid colour block with white text. */
+.theme-bold .head { background: var(--accent); color: #fff; padding: 14px 16px; border-radius: 6px; }
+.theme-bold .company h1, .theme-bold .doc-title h2 { color: #fff; }
+.theme-bold .head .small { color: rgba(255,255,255,.85); }
+.theme-bold .header-note { background: rgba(255,255,255,.14); border-left-color: #fff; color: #fff; }
+.theme-bold .head img.logo { background: #fff; padding: 4px; border-radius: 4px; }
+.theme-bold .copy { border-color: #fff; }
+.theme-bold .box h3 { color: var(--accent); }
+.theme-bold .box { border-color: color-mix(in srgb, var(--accent) 35%, #fff); }
+.theme-bold .lines thead th { background: var(--accent); color: #fff; border-color: var(--accent); }
+.theme-bold .sum tr.grand td { background: var(--accent); color: #fff; border: 0; }
+
+/* GST boxed: the familiar Indian tax-invoice grid, every part in a box. */
+.theme-gst .top-title { display: block; text-align: center; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; border: 1px solid #374151; border-bottom: 0; padding: 4px; font-size: 110%; color: var(--accent); }
+.theme-gst .doc-title h2 { display: none; }
+.theme-gst .head { border: 1px solid #374151; padding: 8px; }
+.theme-gst .company h1 { color: #111827; }
+.theme-gst .parties { gap: 0; margin: 0; }
+.theme-gst .box { border-radius: 0; border-color: #374151; border-top: 0; }
+.theme-gst .parties .box + .box { border-left: 0; }
+.theme-gst .box h3 { color: #111827; }
+.theme-gst .lines th, .theme-gst .lines td { border: 1px solid #374151; }
+.theme-gst .lines thead th { background: #f3f4f6; }
+.theme-gst .totals { border: 1px solid #374151; border-top: 0; margin-top: 0; padding: 6px; }
+.theme-gst .foot { border: 1px solid #374151; border-top: 0; margin-top: 0; padding: 6px; }
+.theme-gst .tax-table th, .theme-gst .tax-table td { border: 1px solid #d1d5db; }
+
+/* Minimal: no boxes, white space, a large total. */
+.theme-minimal .company h1 { font-weight: 600; color: #111827; }
+.theme-minimal .doc-title h2 { font-weight: 300; font-size: 230%; letter-spacing: .01em; text-transform: none; }
+.theme-minimal .box { border: 0; padding: 0; }
+.theme-minimal .parties { margin: 22px 0 16px; }
+.theme-minimal .header-note { background: transparent; }
+.theme-minimal .lines thead th { background: transparent; border-bottom: 1px solid #9ca3af; color: #6b7280; font-weight: 600; text-transform: uppercase; font-size: 72%; letter-spacing: .07em; }
+.theme-minimal .lines td { border-bottom-color: #f3f4f6; }
+.theme-minimal .sum tr.grand td { border-top: 1px solid #111827; font-size: 150%; color: var(--accent); }
+
+/* Professional: colour side bar and title block, tinted boxes. */
+.theme-stripe .head { border-left: 6px solid var(--accent); padding-left: 12px; }
+.theme-stripe .doc-title { background: var(--accent); color: #fff; padding: 8px 12px; border-radius: 4px; }
+.theme-stripe .doc-title h2 { color: #fff; }
+.theme-stripe .copy { border-color: #fff; }
+.theme-stripe .box { border: 0; background: color-mix(in srgb, var(--accent) 7%, #fff); }
+.theme-stripe .box h3 { color: var(--accent); }
+.theme-stripe .lines thead th { background: transparent; color: var(--accent); border-bottom: 2px solid var(--accent); }
+.theme-stripe .sum tr.grand td { color: var(--accent); }
+/* On screen (previews, print view) show the page margins that paper gets from @page. */
+@media screen { body { padding: 32px 36px; } }
