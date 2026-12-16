@@ -52,6 +52,8 @@ class TestJob(CustomerOwnedModel):
             ("upload_report", "Can upload test reports"),
             ("cancel_testjob", "Can cancel test jobs"),
             ("reject_testjob", "Can put tests on hold or reject them"),
+            ("take_testjob", "Can take tests to work on"),
+            ("assign_testjob", "Can assign tests to staff"),
         ]
         indexes = [models.Index(fields=["status", "due_date"])]
 

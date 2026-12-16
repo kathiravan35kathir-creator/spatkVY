@@ -2,8 +2,11 @@
   <div class="sidebar__brand"><span class="brand-mark" aria-hidden="true">{% if company_logo %}<img src="{{ company_logo }}" alt="">{% else %}SV{% endif %}</span><span class="brand-copy"><strong>{{ app_name }}</strong><small>A Hub of Interdisciplinary Science</small></span><button class="icon-button sidebar__collapse" type="button" aria-label="Collapse sidebar" aria-expanded="true" data-sidebar-toggle>‹</button></div>
   <div class="company-card"><span>COMPANY</span><strong>{{ company_name }}</strong><small>Private workspace</small></div>
   <nav class="nav-list">
-    <a class="nav-item {% if active_module == 'dashboard' %}is-active{% endif %}" href="{% url 'core:dashboard' %}"><i>⌂</i><span>Dashboard</span></a>
+    {% if perms.lab.view_testjob and not perms.lab.take_testjob or perms.lab.assign_testjob %}<a class="nav-item {% if active_module == 'dashboard' %}is-active{% endif %}" href="{% url 'core:dashboard' %}"><i>⌂</i><span>Dashboard</span></a>{% endif %}
     <span class="nav-label">LABORATORY</span>
+    {% if perms.intake.record_inward %}<a class="nav-item {% if active_module == 'inward' %}is-active{% endif %}" href="{% url 'intake:inward_new' %}"><i>⇩</i><span>New sample entry</span></a>{% endif %}
+    {% if perms.lab.take_testjob %}<a class="nav-item {% if active_module == 'my_work' %}is-active{% endif %}" href="{% url 'lab:my_work' %}"><i>✎</i><span>My work</span></a>{% endif %}
+    {% if perms.intake.view_sample %}<a class="nav-item {% if active_module == 'inward_register' %}is-active{% endif %}" href="{% url 'intake:inward_register' %}"><i>▥</i><span>Inward register</span></a>{% endif %}
     {% if perms.intake.view_formlink %}<a class="nav-item {% if active_module == 'form_links' %}is-active{% endif %}" href="{% url 'intake:links' %}"><i>✉</i><span>Form links</span></a>{% endif %}
     {% if perms.intake.view_samplerequest %}<a class="nav-item {% if active_module == 'requests' %}is-active{% endif %}" href="{% url 'intake:requests' %}"><i>◉</i><span>Sample requests</span></a>{% endif %}
     {% if perms.lab.view_testjob %}<a class="nav-item {% if active_module == 'lab_panel' %}is-active{% endif %}" href="{% url 'lab:panel' %}"><i>⌬</i><span>Lab panel</span></a>
@@ -12,7 +15,7 @@
     <span class="nav-label">BUSINESS</span>
     {% if perms.parties.view_party %}<a class="nav-item {% if active_module == 'parties' %}is-active{% endif %}" href="{% url 'parties:index' %}"><i>◎</i><span>Parties</span></a>{% endif %}
     {% if perms.items.view_item %}<a class="nav-item {% if active_module == 'items' %}is-active{% endif %}" href="{% url 'items:index' %}"><i>◇</i><span>Items &amp; Services</span></a>{% endif %}
-    <span class="nav-label">BILLING</span>
+    {% if perms.billing.view_document %}<span class="nav-label">BILLING</span>{% endif %}
     {% if perms.billing.view_document %}<a class="nav-item {% if active_module == 'billing' and not slug and tab != 'payments' and page_title != 'Books and accounts' %}is-active{% endif %}" href="{% url 'billing:dashboard' %}"><i>₹</i><span>Billing</span></a>
     <a class="nav-item {% if slug == 'invoices' %}is-active{% endif %}" href="{% url 'billing:list' 'invoices' %}"><i>▣</i><span>Invoices</span></a>
     <a class="nav-item {% if slug == 'quotations' or slug == 'proformas' %}is-active{% endif %}" href="{% url 'billing:list' 'quotations' %}"><i>❏</i><span>Quotations &amp; proformas</span></a>

@@ -35,7 +35,7 @@ class LoginAndOTPTests(TestCase):
         device = TOTPDevice.objects.get(user=self.user, confirmed=False)
         response = self.client.post(reverse("accounts:otp_setup"), {"token": current_code(device)})
         self.assertContains(response, "Save your backup codes")
-        self.assertEqual(self.client.get(reverse("core:dashboard")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("lab:my_work")).status_code, 200)  # Lab Staff land on My work
 
     def test_returning_login_needs_valid_code(self):
         device = TOTPDevice.objects.create(user=self.user, name="phone", confirmed=True)

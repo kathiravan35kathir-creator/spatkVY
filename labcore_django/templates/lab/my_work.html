@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-heading page-heading--actions page-heading--hero"><div>{% now "l, j F Y" as today %}<span class="eyebrow">{{ today|upper }}</span><h1>My work</h1><p>The samples you are testing, whose they are, and how many of their tests are left. Take new tests from the queue.</p></div><div class="page-actions"><a class="button button--secondary" href="{% url 'lab:panel' %}">Scan a sample</a></div></section>
+<div data-live-url="{% url 'lab:my_work_live' %}" data-live-interval="15000">{% include "lab/_my_work_live.html" %}</div>
+{% endblock %}

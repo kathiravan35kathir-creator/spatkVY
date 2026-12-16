@@ -12,4 +12,7 @@ urlpatterns = [
     path("requests/<uuid:pk>/", views.request_detail, name="request_detail"),
     path("requests/<uuid:pk>/labels/", views.labels, name="labels"),
     path("samples/<uuid:pk>/receive/", views.receive_sample, name="receive"),
+    path("inward/new/", views.inward_new, name="inward_new"),
+    path("inward/<uuid:pk>/", views.inward_slip, name="inward_slip"),
+    path("inward/", views.InwardRegisterView.as_view(), name="inward_register"),
 ]

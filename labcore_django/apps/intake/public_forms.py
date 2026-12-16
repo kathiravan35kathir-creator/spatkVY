@@ -27,6 +27,15 @@ class MaterialForm(forms.Form):
     description = forms.CharField(label="Description", max_length=2000, required=False, widget=forms.Textarea(attrs={"rows": 2}))
 
 
+class InwardMaterialForm(MaterialForm):
+    """Reception: the same sample fields, but only the name is required (the parcel may arrive without details)."""
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["material"].label = "Sample name / mark on the parcel"
+        self.fields["nature"].required = False
+        self.fields["safety_info"].help_text = "Toxic, flammable, air or moisture sensitive, special storage."
+
+
 mobile_validator = RegexValidator(r"^[6-9]\d{9}$", "Enter a 10-digit Indian mobile number.")
 
 
@@ -113,10 +122,13 @@ def published_versions(test_types):
     return result
 
 
-def make_test_block(material_index, test_index, test_type, version, data=None, files=None):
+def make_test_block(material_index, test_index, test_type, version, data=None, files=None, optional=False):
     prefix = f"m{material_index}t{test_index}"
     specs = version.fields_for("intake")
     form = dynamic.form_class_for(specs)(data=data, files=files, prefix=prefix)
+    if optional:  # reception: details can be filled later by the tester
+        for f in form.fields.values():
+            f.required = False
     return TestBlock(test_index, prefix, test_type, version, form, specs)
 
 
@@ -137,18 +149,18 @@ def _indexes(values, limit):
     return seen[:limit]
 
 
-def bound_blocks(post, files, allowed):
+def bound_blocks(post, files, allowed, material_form=MaterialForm, optional_tests=False):
     """Rebuild the submitted structure from POST. Unknown test types are rejected."""
     blocks, errors = [], []
     for i in _indexes(post.getlist("material_index"), MAX_MATERIALS):
-        block = MaterialBlock(i, MaterialForm(data=post, prefix=f"m{i}"))
+        block = MaterialBlock(i, material_form(data=post, prefix=f"m{i}"))
         for j in _indexes(post.getlist(f"m{i}-test_index"), MAX_TESTS_PER_MATERIAL):
             type_id = post.get(f"m{i}t{j}-test_type", "")
             if type_id not in allowed:
                 errors.append("One of the selected tests is not available on this form.")
                 continue
             test_type, version = allowed[type_id]
-            block.tests.append(make_test_block(i, j, test_type, version, data=post, files=files))
+            block.tests.append(make_test_block(i, j, test_type, version, data=post, files=files, optional=optional_tests))
         if not block.tests:
             block.error = "Add at least one analysis for this sample."
         blocks.append(block)

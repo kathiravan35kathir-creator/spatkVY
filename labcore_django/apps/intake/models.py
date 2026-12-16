@@ -89,6 +89,7 @@ class SampleRequest(CustomerOwnedModel):
 
     class Meta:
         ordering = ["-submitted_at"]
+        permissions = [("record_inward", "Can enter arriving samples at reception")]
 
     def __str__(self):
         return self.request_no

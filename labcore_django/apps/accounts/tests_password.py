@@ -36,7 +36,7 @@ class PasswordChangeTests(TestCase):
         asha.refresh_from_db()
         self.assertTrue(asha.check_password(NEW))
         self.assertFalse(must_change_password(asha))
-        self.assertEqual(staff_client.get(reverse("core:dashboard")).status_code, 200)  # still signed in
+        self.assertEqual(staff_client.get(reverse("lab:my_work")).status_code, 200)  # still signed in
 
     def test_wrong_current_password_or_weak_new_password_refused(self):
         self.owner.set_password("Current-Pass-7788")

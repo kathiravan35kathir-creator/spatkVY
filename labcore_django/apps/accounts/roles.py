@@ -4,8 +4,8 @@ Every admin view checks one of these permissions; see tests/test_permissions.py 
 """
 from django.contrib.auth.models import Group, Permission
 
-OWNER, ACCOUNTS, LAB_STAFF = "Owner", "Accounts", "Lab Staff"
-ROLE_NAMES = [OWNER, ACCOUNTS, LAB_STAFF]
+OWNER, ACCOUNTS, LAB_STAFF, RECEPTION = "Owner", "Accounts", "Lab Staff", "Reception"
+ROLE_NAMES = [OWNER, ACCOUNTS, LAB_STAFF, RECEPTION]
 
 OWNER_APPS = ["core", "accounts", "parties", "items", "files", "notify", "forms_builder", "intake", "lab", "ledger", "billing", "purchases", "expenses", "cash_bank", "stock", "integrations", "tools"]
 OWNER_EXTRA = ["auth.view_user", "auth.add_user", "auth.change_user", "auth.view_group", "auth.add_group", "auth.change_group", "auth.delete_group"]
@@ -41,7 +41,15 @@ LAB_STAFF_PERMS = [
     "intake.view_formlink", "intake.add_formlink", "intake.view_samplerequest", "intake.view_sample",
     "intake.receive_sample",
     "lab.view_testjob", "lab.start_test", "lab.enter_results", "lab.upload_report", "lab.reject_testjob", "lab.change_testjob",
+    "lab.take_testjob",
     "files.view_storedfile", "files.add_storedfile",
+]
+# Front desk: enters arriving parcels (the old Excel ledger). No billing, no test results.
+RECEPTION_PERMS = [
+    "parties.view_party", "parties.add_party", "parties.change_party",
+    "parties.view_contact", "parties.add_contact", "parties.change_contact",
+    "forms_builder.view_testtype",
+    "intake.view_samplerequest", "intake.view_sample", "intake.receive_sample", "intake.record_inward",
 ]
 
 
@@ -59,6 +67,7 @@ DESCRIPTIONS = {
     OWNER: "Everything, including settings, users, roles and locking the books",
     ACCOUNTS: "Billing, receipts and reports; can see samples and tests but not edit results",
     LAB_STAFF: "Samples, tests, results and lab reports; no billing amounts or accounts",
+    RECEPTION: "Enters arriving samples and the tests wanted; no test results, billing or accounts",
 }
 
 
@@ -71,7 +80,9 @@ def sync_roles():
     accounts.permissions.set(_perms(ACCOUNTS_PERMS))
     lab, _ = Group.objects.get_or_create(name=LAB_STAFF)
     lab.permissions.set(_perms(LAB_STAFF_PERMS))
-    for group in (owner, accounts, lab):
+    reception, _ = Group.objects.get_or_create(name=RECEPTION)
+    reception.permissions.set(_perms(RECEPTION_PERMS))
+    for group in (owner, accounts, lab, reception):
         RoleProfile.objects.update_or_create(group=group, defaults={"is_system": True, "description": DESCRIPTIONS[group.name]})
 
 

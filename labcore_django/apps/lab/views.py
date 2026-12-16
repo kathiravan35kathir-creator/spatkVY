@@ -84,7 +84,7 @@ def job_report_pdf(request, pk):
     return response
 
 
-def _job_context(request, job, result_form):
+def _job_context(request, job, result_form, intake_form=None):
     from apps.core.models import DocumentTemplate
     return {
         "print_templates": DocumentTemplate.objects.filter(kind="test_report"),
@@ -94,7 +94,22 @@ def _job_context(request, job, result_form):
         "result_form": result_form, "actions": services.allowed_next(job, request.user),
         "history": job.status_logs.select_related("changed_by"), "attachments": job.attachments.select_related("file"),
         "attachment_form": AttachmentForm(), "status_form": StatusChangeForm(),
+        "intake_form": intake_form if intake_form is not None else _intake_form(request, job),
+        "can_take": request.user.has_perm("lab.take_testjob") and job.status in services.OPEN_FOR_WORK and not job.assigned_to_id,
+        "testers": services.testers() if request.user.has_perm("lab.assign_testjob") and job.status in services.OPEN_FOR_WORK else None,
     }
+
+
+def _intake_form(request, job, data=None, files=None):
+    """Form for the test's detail fields, while the test is still open and the user may enter results."""
+    specs = job.specs("intake")
+    if not specs or job.status not in (TestJob.Status.PENDING, TestJob.Status.IN_TESTING, TestJob.Status.ON_HOLD)             or not request.user.has_perm("lab.enter_results"):
+        return None
+    initial = {k: v for k, v in job.intake_data.items() if not isinstance(v, dict)}
+    form = dynamic.form_class_for(specs)(data=data, files=files, initial=initial, prefix="d")
+    for field in form.fields.values():
+        field.required = False
+    return form
 
 
 @require_POST
@@ -180,6 +195,7 @@ def _dashboard_context():
     counts = queries.dashboard_counts()
     return {
         "counts": counts, "pipeline": queries.live_pipeline(counts),
+        "team": queries.team_workload(), "inward": queries.todays_inward(),
         "overdue_jobs": TestJob.objects.filter(queries.overdue_q()).select_related("sample__request").order_by("due_date")[:10],
         "recent_requests": SampleRequest.objects.prefetch_related("samples")[:8],
         "live_samples": queries.live_samples(), "live_events": queries.live_events(), "stages": queries.STAGES,
@@ -188,8 +204,14 @@ def _dashboard_context():
 
 
 def dashboard(request):
-    if not request.user.has_perm("lab.view_testjob"):
+    """Owner / Accounts: the lab dashboard. Testers land on My work, reception on New sample entry."""
+    user = request.user
+    if not user.has_perm("lab.view_testjob"):
+        if user.has_perm("intake.record_inward"):
+            return redirect("intake:inward_new")
         raise PermissionDenied
+    if user.has_perm("lab.take_testjob") and not user.has_perm("lab.assign_testjob"):
+        return redirect("lab:my_work")
     return render(request, "lab/dashboard.html", {**_dashboard_context(), "page_title": "Dashboard", "active_module": "dashboard"})
 
 
@@ -220,3 +242,75 @@ def search(request):
     samples = Sample.objects.filter(Q(sample_code__icontains=q) | Q(request__customer_name__icontains=q) | Q(material__icontains=q)).select_related("request")[:25] if request.user.has_perm("intake.view_sample") else []
     parties = Party.objects.filter(is_deleted=False).filter(Q(party_name__icontains=q) | Q(phone_number__icontains=q) | Q(party_code__icontains=q))[:25] if request.user.has_perm("parties.view_party") else []
     return render(request, "lab/search.html", {"q": q, "samples": samples, "parties": parties, "page_title": "Search", "active_module": ""})
+
+
+
+def _back(request, job):
+    nxt = request.POST.get("next", "")
+    return redirect(nxt) if nxt.startswith("/") and not nxt.startswith("//") else redirect("lab:job", pk=job.pk)
+
+
+@require_POST
+@permission_required("lab.take_testjob", raise_exception=True)
+def job_take(request, pk):
+    job = _job(pk)
+    try:
+        services.take_job(job, request.user)
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+    else:
+        messages.success(request, f"{job.job_code} ({job.test_name}) is now yours.")
+    return _back(request, job)
+
+
+@require_POST
+@permission_required("lab.assign_testjob", raise_exception=True)
+def job_assign(request, pk):
+    job = _job(pk)
+    raw = request.POST.get("assigned_to", "")
+    assignee = services.testers().filter(pk=raw).first() if raw.isdigit() else None
+    if raw and assignee is None:
+        messages.error(request, "Choose someone who can run tests.")
+        return _back(request, job)
+    try:
+        services.assign_job(job, assignee, request.user)
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+    else:
+        who = (assignee.get_full_name() or assignee.username) if assignee else "nobody (waiting to be taken)"
+        messages.success(request, f"{job.job_code} is assigned to {who}.")
+    return _back(request, job)
+
+
+@require_POST
+@permission_required("lab.enter_results", raise_exception=True)
+def job_intake(request, pk):
+    job = _job(pk)
+    form = _intake_form(request, job, request.POST, request.FILES)
+    if form is None:
+        raise PermissionDenied
+    if form.is_valid():
+        specs = job.specs("intake")
+        try:
+            services.save_intake(job, request.user, form.cleaned_data, {k: form.cleaned_data.get(k) for k in dynamic.file_keys(specs)})
+        except ValidationError as error:
+            messages.error(request, " ".join(error.messages))
+        else:
+            messages.success(request, "Test details saved.")
+            return redirect("lab:job", pk=job.pk)
+    return render(request, "lab/job.html", _job_context(request, job, None, intake_form=form), status=400)
+
+
+def _my_work_context(user):
+    return {"work": queries.my_work(user), "queue": queries.waiting_queue(), "can_take": user.has_perm("lab.take_testjob")}
+
+
+@permission_required("lab.view_testjob", raise_exception=True)
+def my_work(request):
+    return render(request, "lab/my_work.html", {**_my_work_context(request.user), "page_title": "My work", "active_module": "my_work"})
+
+
+@permission_required("lab.view_testjob", raise_exception=True)
+def my_work_live(request):
+    """HTML fragment polled by static/js/app.js so the page keeps itself up to date."""
+    return render(request, "lab/_my_work_live.html", _my_work_context(request.user))

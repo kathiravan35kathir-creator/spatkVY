@@ -124,6 +124,82 @@ def save_results(job: TestJob, user, cleaned: dict, files: dict, notes: str | No
     return job
 
 
+# ---- who works on a test ---------------------------------------------------------------------------------------------
+OPEN_FOR_WORK = (S.PENDING, S.IN_TESTING, S.ON_HOLD, S.COMPLETED)
+
+
+def testers():
+    """Active staff who can run tests (the people a test can be given to)."""
+    from django.contrib.auth import get_user_model
+    from django.db.models import Q
+    User = get_user_model()
+    can_test = Q(groups__permissions__codename="start_test", groups__permissions__content_type__app_label="lab") | Q(is_superuser=True)
+    return User.objects.filter(is_active=True).filter(can_test).distinct().order_by("first_name", "username")
+
+
+def _name(user):
+    return (user.get_full_name() or user.username) if user else "nobody"
+
+
+def take_job(job: TestJob, user) -> TestJob:
+    """A tester takes a waiting test. Safe if two people press Take at the same moment: the first one wins."""
+    if not user.has_perm("lab.take_testjob"):
+        raise PermissionDenied
+    with transaction.atomic():
+        job = TestJob.objects.select_for_update(of=("self",)).select_related("assigned_to").get(pk=job.pk)
+        if job.status not in OPEN_FOR_WORK:
+            raise ValidationError("This test is closed.")
+        if job.assigned_to_id and job.assigned_to_id != user.pk:
+            raise ValidationError(f"{job.job_code} is already taken by {_name(job.assigned_to)}.")
+        if job.assigned_to_id != user.pk:
+            job.assigned_to, job.updated_by = user, user
+            job.save(update_fields=["assigned_to", "updated_by", "updated_at"])
+            audit.record(AuditLog.Action.UPDATE, job, changes={"assigned_to": [None, user.username], "via": "taken"})
+    return job
+
+
+def assign_job(job: TestJob, assignee, user) -> TestJob:
+    """Owner gives a test to a tester (or takes it back with assignee=None)."""
+    if not user.has_perm("lab.assign_testjob"):
+        raise PermissionDenied
+    if assignee is not None and not testers().filter(pk=assignee.pk).exists():
+        raise ValidationError("Choose someone who can run tests.")
+    with transaction.atomic():
+        job = TestJob.objects.select_for_update(of=("self",)).select_related("assigned_to").get(pk=job.pk)
+        if job.status not in OPEN_FOR_WORK:
+            raise ValidationError("This test is closed.")
+        before = job.assigned_to.username if job.assigned_to else None
+        if job.assigned_to_id != (assignee.pk if assignee else None):
+            job.assigned_to, job.updated_by = assignee, user
+            job.save(update_fields=["assigned_to", "updated_by", "updated_at"])
+            audit.record(AuditLog.Action.UPDATE, job, changes={"assigned_to": [before, assignee.username if assignee else None]})
+    return job
+
+
+def save_intake(job: TestJob, user, cleaned: dict, files: dict) -> TestJob:
+    """The test's detail fields (normally given at reception or on the customer form), filled or corrected by the lab."""
+    from apps.forms_builder import dynamic
+    if not user.has_perm("lab.enter_results"):
+        raise PermissionDenied
+    with transaction.atomic():
+        job = TestJob.objects.select_for_update().get(pk=job.pk)
+        if job.status not in (S.PENDING, S.IN_TESTING, S.ON_HOLD):
+            raise ValidationError("Details can only be changed before the test is completed.")
+        specs = job.specs("intake")
+        before = dict(job.intake_data)
+        data = {**before, **{k: v for k, v in dynamic.to_json(specs, cleaned).items() if k not in dynamic.file_keys(specs)}}
+        for key, upload in files.items():
+            if upload:
+                stored = save_upload(upload, customer_id=job.customer_id, user=user)
+                data[key] = {"file_id": str(stored.pk), "name": stored.original_name}
+        job.intake_data, job.updated_by = data, user
+        job.save(update_fields=["intake_data", "updated_by", "updated_at"])
+        changed = {k: [before.get(k), v] for k, v in data.items() if before.get(k) != v}
+        if changed:
+            audit.record(AuditLog.Action.UPDATE, job, changes={"details": changed})
+    return job
+
+
 def notify_report_ready(job_id):
     from django.conf import settings
     from apps.notify import service as notify

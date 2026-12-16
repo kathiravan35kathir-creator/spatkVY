@@ -110,7 +110,6 @@ APPLICANT_KEYS = ("applicant_category", "designation", "department", "institute"
 def submit(link: FormLink, materials: list[MaterialEntry], *, reference="", notes="", user=None,
            applicant=None, payment_reference="", payment_amount=None, payment_slip=None) -> SampleRequest:
     """Turn a filled form link into a request, samples and test jobs. Single use: the link dies here."""
-    from apps.lab.models import TestJob, TestJobStatusLog
     with transaction.atomic():
         link = FormLink.objects.select_for_update().get(pk=link.pk)
         if not link.is_usable:
@@ -128,29 +127,61 @@ def submit(link: FormLink, materials: list[MaterialEntry], *, reference="", note
             payment_reference=payment_reference[:60], payment_amount=payment_amount, payment_slip=slip,
             **{k: str((applicant or {}).get(k) or "") for k in APPLICANT_KEYS},
         )
-        for material in materials:
-            sample = Sample.objects.create(
-                customer_id=link.customer_id, request=request, material=material.material[:150],
-                description=material.description[:2000], quantity=material.quantity[:60], nature=material.nature[:10],
-                elements_present=material.elements_present[:200], safety_info=material.safety_info[:1000],
-                sample_code=f"{prefix}-{period}-{NumberSeries.take('sample', period):04d}", created_by=user,
-            )
-            for index, test in enumerate(material.tests, start=1):
-                data = dict(test.data)
-                for key, upload in test.files.items():
-                    stored = save_upload(upload, customer_id=link.customer_id, user=user, via="form_link")
-                    data[key] = {"file_id": str(stored.pk), "name": stored.original_name}
-                job = TestJob.objects.create(
-                    customer_id=link.customer_id, sample=sample, test_type_id=test.version.test_type_id,
-                    test_type_version=test.version.version, test_name=test.version.name,
-                    fields_snapshot=test.version.fields, intake_data=data, job_code=f"{sample.sample_code}-T{index}",
-                    created_by=user,
-                )
-                TestJobStatusLog.objects.create(job=job, customer_id=link.customer_id, old_status="", new_status=job.status,
-                                                changed_by=user, note="Requested by customer")
+        _create_samples(request, materials, user=user, period=period, prefix=prefix, via="form_link", note="Requested by customer")
         link.status, link.submitted_at = FormLink.Status.SUBMITTED, now
         link.save(update_fields=["status", "submitted_at", "updated_at"])
         audit.record(AuditLog.Action.FORM_SUBMIT, request, changes={"samples": len(materials), "tests": sum(len(m.tests) for m in materials)})
+    return request
+
+
+def _create_samples(request, materials, *, user, period, prefix, via, note):
+    """Samples (each with its own Sample ID) and one test job per requested test, for a new request."""
+    from apps.lab.models import TestJob, TestJobStatusLog
+    samples = []
+    for material in materials:
+        sample = Sample.objects.create(
+            customer_id=request.customer_id, request=request, material=material.material[:150],
+            description=material.description[:2000], quantity=material.quantity[:60], nature=material.nature[:10],
+            elements_present=material.elements_present[:200], safety_info=material.safety_info[:1000],
+            sample_code=f"{prefix}-{period}-{NumberSeries.take('sample', period):04d}", created_by=user,
+        )
+        for index, test in enumerate(material.tests, start=1):
+            data = dict(test.data)
+            for key, upload in test.files.items():
+                stored = save_upload(upload, customer_id=request.customer_id, user=user, via=via)
+                data[key] = {"file_id": str(stored.pk), "name": stored.original_name}
+            job = TestJob.objects.create(
+                customer_id=request.customer_id, sample=sample, test_type_id=test.version.test_type_id,
+                test_type_version=test.version.version, test_name=test.version.name,
+                fields_snapshot=test.version.fields, intake_data=data, job_code=f"{sample.sample_code}-T{index}",
+                created_by=user,
+            )
+            TestJobStatusLog.objects.create(job=job, customer_id=request.customer_id, old_status="", new_status=job.status,
+                                            changed_by=user, note=note)
+        samples.append(sample)
+    return samples
+
+
+def record_inward(*, customer, contact, materials: list[MaterialEntry], user, reference="", notes="", condition="", location="") -> SampleRequest:
+    """Reception: a parcel that arrived at the lab. Creates the request, samples and tests, and marks every sample received
+    at once so the testers see it straight away. Nothing is sent to the customer."""
+    if not materials or any(not m.tests for m in materials):
+        raise ValueError("Every sample needs at least one test.")
+    with transaction.atomic():
+        now = timezone.now()
+        period = period_code(now)
+        prefix = CompanyProfile.get().sample_prefix
+        request = SampleRequest.objects.create(
+            customer_id=customer.pk, form_link=None, request_no=f"REQ-{period}-{NumberSeries.take('request', period):04d}",
+            customer_name=customer.party_name, contact_name=contact.name, mobile=contact.mobile, email=contact.email,
+            customer_reference=reference[:120], notes=notes[:2000], submitted_at=now, created_by=user, updated_by=user,
+        )
+        name = user.get_full_name() or user.username
+        samples = _create_samples(request, materials, user=user, period=period, prefix=prefix, via="staff",
+                                  note=f"Entered at reception by {name}")
+        for sample in samples:
+            receive_sample(sample, user, condition=condition, location=location)
+        audit.record(AuditLog.Action.CREATE, request, changes={"inward": True, "samples": len(materials), "tests": sum(len(m.tests) for m in materials)})
     return request
 
 

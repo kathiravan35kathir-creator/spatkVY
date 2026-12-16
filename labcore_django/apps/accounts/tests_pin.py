@@ -54,7 +54,7 @@ class WebPinTests(TestCase):
         self.assertContains(self.client.get(reverse("accounts:login") + "?password=1"), "Staff sign in")
         response = self.client.post(reverse("accounts:pin_login"), {"pin": GOOD})
         self.assertRedirects(response, reverse("core:dashboard"), fetch_redirect_response=False)
-        self.assertEqual(self.client.get(reverse("core:dashboard")).status_code, 200)  # fully signed in, authenticator satisfied
+        self.assertEqual(self.client.get(reverse("lab:my_work")).status_code, 200)  # fully signed in, authenticator satisfied
 
     def test_five_wrong_pins_end_pin_sign_in(self):
         _device, credential = pin.create(self.user, "web", GOOD)

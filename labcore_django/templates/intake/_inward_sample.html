@@ -1,0 +1,6 @@
+<section class="card inward-sample" data-material data-index="{{ m }}" data-next-test="{{ tests|length }}"><input type="hidden" name="material_index" value="{{ m }}">
+<header class="inward-sample__head"><h2>Sample <span data-material-number>{{ number }}</span></h2>{% if removable %}<button type="button" class="link-button" data-remove-material>Remove sample</button>{% endif %}</header>
+<div class="form-grid">{% for field in sample_form %}{% include "partials/field.html" %}{% endfor %}</div>{% if block_error %}<p class="inward-error">{{ block_error }}</p>{% endif %}
+<div class="inward-tests" data-tests>{% for test in tests %}{% with j=test.index prefix=test.prefix type_id=test.test_type.pk test_type=test.test_type form=test.form %}{% include "intake/_inward_test.html" %}{% endwith %}{% endfor %}</div>
+<div class="inward-add"><label for="add-test-{{ m }}">Tests wanted on this sample</label><div class="inward-add__row"><select id="add-test-{{ m }}" data-add-test-select><option value="">Choose a test…</option>{% for t in templates %}<option value="{{ t.id }}">{{ t.test_type.name }}</option>{% endfor %}</select><button type="button" class="button button--secondary" data-add-test>+ Add test</button></div></div>
+</section>

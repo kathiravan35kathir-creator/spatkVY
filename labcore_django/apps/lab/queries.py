@@ -157,3 +157,80 @@ def live_pipeline(counts, per_stage=6):
                        "jobs": items[:per_stage], "more": max(len(items) - per_stage, 0), "on_hold": on_hold,
                        "overdue": sum(1 for j in items if j.is_overdue)})
     return stages
+
+
+# ---- tester portal and team workload ---------------------------------------------------------------------------
+DONE = (S.COMPLETED, S.REPORT_UPLOADED)
+ONGOING = (S.IN_TESTING, S.ON_HOLD)
+
+
+def _bucket(status):
+    return "done" if status in DONE else "ongoing" if status in ONGOING else "todo" if status == S.PENDING else None
+
+
+def my_work(user, recent_days=7):
+    """The user's tests, grouped by sample, with counts over every test on each sample (theirs and others')."""
+    since = timezone.now() - timezone.timedelta(days=recent_days)
+    mine = (TestJob.objects.filter(is_deleted=False, assigned_to=user)
+            .filter(Q(status__in=(S.PENDING, S.IN_TESTING, S.ON_HOLD)) | Q(status__in=DONE, updated_at__gte=since))
+            .values_list("sample_id", flat=True).distinct())
+    samples = (Sample.objects.filter(pk__in=list(mine)).select_related("request")
+               .prefetch_related("jobs__assigned_to").order_by("received_at", "sample_code"))
+    groups = []
+    for sample in samples:
+        jobs = [j for j in sample.jobs.all() if not j.is_deleted and j.status not in _CLOSED]
+        counts = {"todo": 0, "ongoing": 0, "done": 0}
+        for j in jobs:
+            counts[_bucket(j.status)] += 1
+        my_jobs = [j for j in jobs if j.assigned_to_id == user.pk]
+        open_mine = [j for j in my_jobs if j.status not in DONE]
+        groups.append({"sample": sample, "jobs": jobs, "mine": my_jobs, "counts": counts, "total": len(jobs),
+                       "finished": not open_mine,
+                       "due": min((j.due_date for j in open_mine if j.due_date), default=None),
+                       "overdue": any(j.is_overdue for j in open_mine)})
+    groups.sort(key=lambda g: (g["finished"], g["due"] or timezone.localdate() + timezone.timedelta(days=3650)))
+    totals = TestJob.objects.filter(is_deleted=False, assigned_to=user).aggregate(
+        todo=Count("pk", filter=Q(status=S.PENDING)), ongoing=Count("pk", filter=Q(status__in=ONGOING)),
+        done=Count("pk", filter=Q(status__in=DONE)),
+        done_week=Count("pk", filter=Q(status__in=DONE, completed_at__gte=since)),
+        overdue=Count("pk", filter=overdue_q()))
+    return {"groups": groups, "totals": totals}
+
+
+def waiting_queue(limit=30):
+    """Received tests nobody has taken yet, most urgent first."""
+    qs = (TestJob.objects.filter(is_deleted=False, status=S.PENDING, assigned_to__isnull=True, sample__received_at__isnull=False)
+          .select_related("sample__request"))
+    return {"jobs": list(qs.order_by("-priority", "due_date", "job_code")[:limit]), "count": qs.count()}
+
+
+def team_workload():
+    """Per tester: tests to do, ongoing and finished today; plus the tests nobody has taken. For the owner's dashboard."""
+    from django.contrib.auth import get_user_model
+    from . import services
+    today = timezone.localdate()
+    rows = []
+    stats = (TestJob.objects.filter(is_deleted=False, assigned_to__isnull=False).values("assigned_to")
+             .annotate(todo=Count("pk", filter=Q(status=S.PENDING)), ongoing=Count("pk", filter=Q(status__in=ONGOING)),
+                       done_today=Count("pk", filter=Q(status__in=DONE, completed_at__date=today)),
+                       overdue=Count("pk", filter=overdue_q())))
+    by_user = {s["assigned_to"]: s for s in stats}
+    people = {u.pk: u for u in services.testers()}
+    for pk in set(people) | set(by_user):
+        user = people.get(pk) or get_user_model().objects.filter(pk=pk).first()
+        s = by_user.get(pk, {"todo": 0, "ongoing": 0, "done_today": 0, "overdue": 0})
+        if user is None or (pk not in people and not (s["todo"] or s["ongoing"])):
+            continue
+        rows.append({"user": user, "name": user.get_full_name() or user.username, **{k: s[k] for k in ("todo", "ongoing", "done_today", "overdue")}})
+    rows.sort(key=lambda r: (-(r["todo"] + r["ongoing"]), r["name"].lower()))
+    unassigned = TestJob.objects.filter(is_deleted=False, status=S.PENDING, assigned_to__isnull=True, sample__received_at__isnull=False).count()
+    return {"rows": rows, "unassigned": unassigned}
+
+
+def todays_inward():
+    """What reception entered today (and every sample received today), for the owner's dashboard."""
+    today = timezone.localdate()
+    samples = Sample.objects.filter(is_deleted=False, received_at__date=today)
+    latest = list(samples.select_related("request", "received_by").prefetch_related("jobs").order_by("-received_at")[:6])
+    return {"entries": samples.values("request").distinct().count(), "samples": samples.count(),
+            "tests": TestJob.objects.filter(is_deleted=False, sample__in=samples).count(), "latest": latest}

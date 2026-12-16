@@ -5,6 +5,7 @@
 <a class="metric-card metric-card--ready" href="{% url 'lab:board' %}?status=completed"><div class="metric-card__top"><span class="metric-card__icon">✓</span><span class="metric-card__trend">{{ counts.report_uploaded }} reports uploaded</span></div><p>Completed, report due</p><strong>{{ counts.completed }}</strong></a>
 </section>
 {% include "lab/_pipeline.html" %}
+{% include "lab/_team_inward.html" %}
 {% include "lab/_live_feed.html" %}
 <section class="dashboard-grid">
 <article class="card table-card {% if counts.overdue %}card--alert{% endif %}"><div class="card-header"><div><h2>Overdue tests <span class="count-pill">{{ counts.overdue }}</span></h2><p>Past the turnaround date and not completed</p></div><a href="{% url 'lab:board' %}?overdue=on">View all →</a></div><div class="responsive-table"><table><thead><tr><th>Job</th><th>Customer</th><th>Test</th><th>Status</th><th>Due</th></tr></thead><tbody>{% for job in overdue_jobs %}<tr class="row-overdue"><td><a class="table-primary" href="{% url 'lab:job' job.pk %}">{{ job.job_code }}</a></td><td>{{ job.sample.request.customer_name }}</td><td>{{ job.test_name }}</td><td><span class="badge status-{{ job.status }}">{{ job.get_status_display }}</span></td><td class="overdue">{{ job.due_date|date:"d M" }}</td></tr>{% empty %}<tr><td colspan="5"><div class="table-empty">Nothing overdue.</div></td></tr>{% endfor %}</tbody></table></div></article>

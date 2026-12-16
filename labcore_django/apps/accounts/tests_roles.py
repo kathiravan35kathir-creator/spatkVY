@@ -5,7 +5,7 @@ from django.urls import reverse
 
 from apps.accounts.models import RoleProfile
 from apps.accounts.modules import MODULES, allowed, grid_for
-from apps.accounts.roles import ACCOUNTS, LAB_STAFF, OWNER
+from apps.accounts.roles import ACCOUNTS, LAB_STAFF, OWNER, RECEPTION
 from apps.core.testing import login_verified, make_staff
 
 
@@ -15,7 +15,7 @@ class RoleTests(TestCase):
         login_verified(self.client, self.owner)
 
     def test_system_roles_marked_and_locked(self):
-        self.assertEqual(set(RoleProfile.objects.filter(is_system=True).values_list("group__name", flat=True)), {OWNER, ACCOUNTS, LAB_STAFF})
+        self.assertEqual(set(RoleProfile.objects.filter(is_system=True).values_list("group__name", flat=True)), {OWNER, ACCOUNTS, LAB_STAFF, RECEPTION})
         lab = Group.objects.get(name=LAB_STAFF)
         self.assertEqual(self.client.get(reverse("accounts:role_edit", args=[lab.pk])).status_code, 403)
         self.assertContains(self.client.get(reverse("accounts:roles")), "System")
