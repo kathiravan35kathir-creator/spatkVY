@@ -1,10 +1,11 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from . import views
+from . import first_run, views
 
 app_name = "accounts"
 urlpatterns = [
+    path("setup/", first_run.setup, name="setup"),
     path("login/", views.StaffLoginView.as_view(), name="login"),
     path("login/otp/", views.OTPVerifyView.as_view(), name="otp_verify"),
     path("login/pin/", views.PinLoginView.as_view(), name="pin_login"),

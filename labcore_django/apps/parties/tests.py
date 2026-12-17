@@ -55,3 +55,28 @@ class PartyTests(TestCase):
     def test_optional_seed_command_is_idempotent(self):
         output=StringIO(); call_command("seed_parties",stdout=output); count=Party.objects.count(); call_command("seed_parties",stdout=output)
         self.assertEqual(Party.objects.count(),count); self.assertGreaterEqual(count,7)
+
+
+class PartyTradeTotalsTests(TestCase):
+    def test_detail_shows_issued_sales_only(self):
+        from decimal import Decimal as D
+
+        from apps.accounts.roles import LAB_STAFF, OWNER
+        from apps.billing import services as billing
+        from apps.billing.models import Document
+        from apps.billing.testing import setup_company
+        from apps.core import factories
+        from apps.core.testing import login_verified, make_staff
+        setup_company()
+        owner = make_staff(OWNER, "owner")
+        party, _ = factories.customer()
+        line = [billing.LineData("x", D("1"), D("100"), D("18"))]
+        billing.issue(billing.create_draft(Document.Type.INVOICE, party, user=owner, lines=line), owner)
+        billing.create_draft(Document.Type.INVOICE, party, user=owner, lines=line)  # draft: not counted
+        login_verified(self.client, owner)
+        page = self.client.get(reverse("parties:detail", args=[party.pk]))
+        self.assertEqual(page.context["trade"]["sales"], D("118.00"))
+        self.assertNotContains(page, "not implemented")
+        login_verified(self.client, make_staff(LAB_STAFF, "lab"))
+        page = self.client.get(reverse("parties:detail", args=[party.pk]))
+        self.assertNotContains(page, "Total Sales")

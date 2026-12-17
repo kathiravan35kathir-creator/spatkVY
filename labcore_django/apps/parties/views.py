@@ -66,7 +66,19 @@ class PartyCreateView(PermissionRequiredMixin, CreateView):
 
 class PartyDetailView(PermissionRequiredMixin, PartyQuerysetMixin, DetailView):
     permission_required="parties.view_party"; template_name="parties/party_detail.html"; context_object_name="party"
-    def get_context_data(self, **kwargs): return {**super().get_context_data(**kwargs),"page_title":self.object.party_name,"active_module":"parties","contacts":self.object.contacts.filter(is_deleted=False)}
+    def get_context_data(self, **kwargs): return {**super().get_context_data(**kwargs),"page_title":self.object.party_name,"active_module":"parties","contacts":self.object.contacts.filter(is_deleted=False),"trade":party_trade(self.object,self.request.user)}
+
+def party_trade(party, user):
+    """Issued sales invoices and posted purchase bills for this party (drafts and cancelled ones are left out)."""
+    from apps.billing.models import Document
+    from apps.purchases.models import Bill
+    zero=Decimal("0")
+    out={"sales":None,"purchases":None}
+    if user.has_perm("billing.view_document"):
+        out["sales"]=Document.objects.filter(customer=party,doc_type=Document.Type.INVOICE).exclude(status__in=[Document.Status.DRAFT,Document.Status.CANCELLED]).aggregate(t=Sum("total"))["t"] or zero
+    if user.has_perm("purchases.view_bill"):
+        out["purchases"]=Bill.objects.filter(supplier=party,doc_type=Bill.Type.BILL).exclude(status__in=[Bill.Status.DRAFT,Bill.Status.CANCELLED]).aggregate(t=Sum("total"))["t"] or zero
+    return out
 
 class PartyUpdateView(PermissionRequiredMixin, PartyQuerysetMixin, UpdateView):
     permission_required="parties.change_party"; form_class=PartyForm; template_name="parties/party_form.html"

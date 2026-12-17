@@ -8,13 +8,27 @@ from django.http import HttpResponseRedirect
 from django.urls import reverse
 
 
+class FirstRunMiddleware:
+    """Installed copy only (desktop settings): until an owner exists, every page leads to the setup page."""
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        from .first_run import needs_setup
+        setup_url = reverse("accounts:setup")
+        static = settings.STATIC_URL if settings.STATIC_URL.startswith("/") else "/" + settings.STATIC_URL
+        if request.path.startswith((setup_url, static, "/healthz")) or not needs_setup():
+            return self.get_response(request)
+        return HttpResponseRedirect(setup_url)
+
+
 class LoginRequiredMiddleware:
     """Deny by default on the admin host: every page needs a logged-in, OTP-verified staff user."""
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        public = (reverse("accounts:login"), settings.STATIC_URL if settings.STATIC_URL.startswith("/") else "/" + settings.STATIC_URL, "/files/signed/", "/healthz", "/api/v1/",
+        public = (reverse("accounts:login"), reverse("accounts:setup"), settings.STATIC_URL if settings.STATIC_URL.startswith("/") else "/" + settings.STATIC_URL, "/files/signed/", "/healthz", "/api/v1/",
                   "/integrations/webhooks/")  # payment-gateway callbacks: no session, every call is HMAC-verified
         path = request.path
         if path.startswith(public):

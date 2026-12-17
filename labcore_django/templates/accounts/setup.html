@@ -1,0 +1,7 @@
+{% extends "accounts/_auth_base.html" %}{% block auth %}<form method="post" class="auth-card" novalidate>{% csrf_token %}
+<div class="auth-card__heading"><span class="brand-mark">SV</span><h2>Set up SparkVy</h2>
+<p>Welcome. Name your lab and create the owner login. The owner can then add logins for reception, testers and accounts in Users.</p></div>
+{% if form.non_field_errors %}<div class="alert alert--error">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+{% for field in form %}<label class="field"><span>{{ field.label }}</span>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for e in field.errors %}<small class="field-error">{{ e }}</small>{% endfor %}</label>{% endfor %}
+<p class="muted">At your first sign-in you link an authenticator app on your phone (Google or Microsoft Authenticator). Keep the backup codes it shows.</p>
+<button class="button button--primary auth-submit" type="submit">Create owner and start</button></form>{% endblock %}
