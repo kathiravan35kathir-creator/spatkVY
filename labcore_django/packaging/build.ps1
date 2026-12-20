@@ -1,15 +1,17 @@
 ﻿# Builds the installable SparkVy package: a zip that is extracted on any Windows 10/11 PC and run with SparkVy.exe.
 #   powershell -NoProfile -ExecutionPolicy Bypass -File packaging\build.ps1
-# Output: packaging\out\SparkVy\ (the folder) and packaging\out\SparkVy-<version>-win-x64.zip
+# Output: packaging\out\SparkVy\ (the folder) and packaging\out\SparkVy-<version>-win-x64.zip  (the main PC),
+#         packaging\out\SparkVy-Connect-<version>.zip  (about 1 MB: SparkVy.exe alone, for the other office PCs)
 #
 # Uses only what is already on this PC (no downloads):
 #   - Python runtime the project's .venv was made from, plus the .venv's packages
 #   - PostgreSQL 17 from Program Files
 #   - Playwright's Chromium headless shell (PDF engine) from %LOCALAPPDATA%\ms-playwright
 #   - the C# compiler that ships with Windows (.NET Framework 4.x) for SparkVy.exe
+#   - packaging\launcher\webview2: Microsoft's WebView2 SDK files (from nuget.org, kept in the repo) for the app window
 # Never packed: .env, databases, uploads, data\, tests, caches, .git.
 param(
-    [string]$Version = "1.0.0",
+    [string]$Version = "1.1.0",
     [string]$PgHome = "C:\Program Files\PostgreSQL\17",
     [switch]$NoZip
 )
@@ -39,6 +41,9 @@ $shellRev = ($pwJson.browsers | Where-Object { $_.name -eq "chromium-headless-sh
 $shellDir = Join-Path $browsers "chromium_headless_shell-$shellRev"
 if (-not (Test-Path $shellDir)) { throw "PDF engine missing: run  .venv\Scripts\python -m playwright install chromium-headless-shell" }
 $csc = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+$wv = Join-Path $PSScriptRoot "launcher\webview2"
+$wvFiles = @("Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.WinForms.dll", "WebView2Loader.dll", "LICENSE.txt", "NOTICE.txt")
+foreach ($f in $wvFiles) { if (-not (Test-Path (Join-Path $wv $f))) { throw "Missing $wv\$f" } }
 
 # --- clean output (only the build output folder) ------------------------------------------------------
 Step "Cleaning $Out"
@@ -48,9 +53,22 @@ New-Item -ItemType Directory -Force $Out | Out-Null
 
 # --- launcher ------------------------------------------------------------------------------------------
 Step "Building SparkVy.exe"
-& $csc -nologo -target:winexe -optimize "-win32icon:$PSScriptRoot\sparkvy.ico" "-out:$Out\SparkVy.exe" `
-    -r:System.Windows.Forms.dll -r:System.Drawing.dll "$PSScriptRoot\launcher\SparkVy.cs"
+& $csc -nologo -target:winexe -platform:x64 -optimize "-win32icon:$PSScriptRoot\sparkvy.ico" "-out:$Out\SparkVy.exe" `
+    -r:System.Windows.Forms.dll -r:System.Drawing.dll -r:System.Net.dll `
+    "-r:$wv\Microsoft.Web.WebView2.Core.dll" "-r:$wv\Microsoft.Web.WebView2.WinForms.dll" "$PSScriptRoot\launcher\SparkVy.cs"
 if ($LASTEXITCODE -ne 0) { throw "Launcher build failed" }
+$wvOut = Join-Path $Out "WebView2"
+foreach ($f in $wvFiles) { Copy-Item (Join-Path $wv $f) $Out }
+New-Item -ItemType Directory -Force $wvOut | Out-Null
+Move-Item (Join-Path $Out "LICENSE.txt") (Join-Path $wvOut "LICENSE.txt"); Move-Item (Join-Path $Out "NOTICE.txt") (Join-Path $wvOut "NOTICE.txt")
+
+# the small package for the other office PCs: the same SparkVy.exe, without the server parts
+$connect = Join-Path $OutRoot "SparkVy-Connect"
+if (Test-Path $connect) { cmd /c rmdir /s /q "$connect" }
+New-Item -ItemType Directory -Force $connect | Out-Null
+Copy-Item (Join-Path $Out "SparkVy.exe"), (Join-Path $Out "Microsoft.Web.WebView2.Core.dll"), (Join-Path $Out "Microsoft.Web.WebView2.WinForms.dll"), (Join-Path $Out "WebView2Loader.dll") $connect
+Copy-Item $wvOut (Join-Path $connect "WebView2") -Recurse
+Copy-Item (Join-Path $PSScriptRoot "README-connect.txt") (Join-Path $connect "README.txt")
 
 # --- app -----------------------------------------------------------------------------------------------
 Step "Copying the app"
@@ -121,5 +139,12 @@ if (-not $NoZip) {
     Pop-Location
     if ($LASTEXITCODE -ne 0) { throw "Zip failed" }
     Write-Host ("   {0} ({1:N0} MB)" -f $zip, ((Get-Item $zip).Length / 1MB)) -ForegroundColor Green
+    $czip = Join-Path $OutRoot "SparkVy-Connect-$Version.zip"
+    if (Test-Path $czip) { Remove-Item $czip -Force }
+    Push-Location $OutRoot
+    & "$env:WINDIR\System32\tar.exe" -a -c -f $czip "SparkVy-Connect"
+    Pop-Location
+    if ($LASTEXITCODE -ne 0) { throw "Connect zip failed" }
+    Write-Host ("   {0} ({1:N1} MB)" -f $czip, ((Get-Item $czip).Length / 1MB)) -ForegroundColor Green
 }
 Write-Host "Done." -ForegroundColor Green

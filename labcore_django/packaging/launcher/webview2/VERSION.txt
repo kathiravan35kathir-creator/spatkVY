@@ -1,0 +1,1 @@
+﻿Microsoft.Web.WebView2 1.0.4402.50 from nuget.org (lib\net462 and runtimes\win-x64\native). Microsoft-signed; BSD-style licence in LICENSE.txt.
