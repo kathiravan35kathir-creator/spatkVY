@@ -400,12 +400,33 @@ def display_settings(request):
         return redirect("accounts:login")
     profile, _ = StaffProfile.objects.get_or_create(user=request.user)
     if request.method == "POST":
-        size = request.POST.get("text_size", "")
+        size, theme = request.POST.get("text_size", ""), request.POST.get("theme", "")
+        changed = []
         if size in StaffProfile.TextSize.values:
             profile.text_size = size
-            profile.save(update_fields=["text_size"])
-            messages.success(request, f"Text size set to {profile.get_text_size_display()}.")
+            changed.append("text_size")
+        if theme in StaffProfile.Theme.values:
+            profile.theme = theme
+            changed.append("theme")
+        if changed:
+            profile.save(update_fields=changed)
+            messages.success(request, "Screen settings saved.")
         return redirect("accounts:display")
     return render(request, "accounts/display_settings.html", {
         "page_title": "Screen and text size", "active_module": "settings", "current": profile.text_size,
-        "choices": StaffProfile.TextSize.choices})
+        "choices": StaffProfile.TextSize.choices, "current_theme": profile.theme, "themes": StaffProfile.Theme.choices})
+
+
+def set_theme(request):
+    """The light/dark switch in the user menu: saves the choice on the person's profile and returns to the same page."""
+    from django.utils.http import url_has_allowed_host_and_scheme
+    from .models import StaffProfile
+    if request.method != "POST" or not request.user.is_authenticated:
+        return redirect("core:dashboard")
+    theme = request.POST.get("theme", "")
+    if theme in StaffProfile.Theme.values:
+        StaffProfile.objects.update_or_create(user=request.user, defaults={"theme": theme})
+    back = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(back, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        back = "/"
+    return redirect(back)

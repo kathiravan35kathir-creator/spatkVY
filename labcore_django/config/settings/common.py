@@ -81,7 +81,7 @@ TEMPLATES = [{
         "django.contrib.auth.context_processors.auth",
         "django.contrib.messages.context_processors.messages",
         "apps.core.context_processors.shell_context",
-    ]},
+    ], "builtins": ["apps.core.templatetags.ui"]},
 }]
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
@@ -239,17 +239,24 @@ GSP_GSTIN = env("GSP_GSTIN", default="")
 WHATSAPP_PROVIDER = env("WHATSAPP_PROVIDER", default="console")   # console | meta
 SMS_PROVIDER = env("SMS_PROVIDER", default="console")             # console | msg91
 EMAIL_PROVIDER = env("EMAIL_PROVIDER", default="console")         # console | django (SMTP: SES, Brevo...)
+# Without a real provider, "console" pretends to send only when this is on (development, tests). Otherwise it reports "not sent".
+NOTIFY_SIMULATE = env.bool("NOTIFY_SIMULATE", default=False)
+# Payment reminders from the nightly job. Off: reminders are sent only from the Tools page.
+AUTO_REMINDERS = env.bool("AUTO_REMINDERS", default=False)
 META_WA_TOKEN = env("META_WA_TOKEN", default="")
 META_WA_PHONE_NUMBER_ID = env("META_WA_PHONE_NUMBER_ID", default="")
 META_WA_API_VERSION = env("META_WA_API_VERSION", default="v21.0")
 WA_TEMPLATE_LANGUAGE = env("WA_TEMPLATE_LANGUAGE", default="en")
 MSG91_AUTH_KEY = env("MSG91_AUTH_KEY", default="")
 MSG91_SENDER_ID = env("MSG91_SENDER_ID", default="")
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Sparkvy Lab <no-reply@localhost>")
+EMAIL_HOST_USER_FOR_FROM = env("EMAIL_HOST_USER", default="")
+# Gmail only sends "from" the signed-in account, so by default mail comes from that address.
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="") or (f"Sparkvy Lab <{EMAIL_HOST_USER_FOR_FROM}>" if EMAIL_HOST_USER_FOR_FROM else "Sparkvy Lab <no-reply@localhost>")
 EMAIL_HOST = env("EMAIL_HOST", default="localhost")
 EMAIL_PORT = env.int("EMAIL_PORT", default=587)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+EMAIL_TIMEOUT = env.int("EMAIL_TIMEOUT", default=20)   # a slow mail server must not hang the page that sends
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 
 LOGGING = {

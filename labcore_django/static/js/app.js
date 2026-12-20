@@ -229,3 +229,78 @@ document.querySelectorAll('[data-size-choice]').forEach((radio) => radio.addEven
   list.addEventListener('click', remember);
   window.addEventListener('pagehide', remember);
 })();
+
+// Read-only link boxes: one click selects the whole link for copying.
+document.querySelectorAll('[data-select-on-focus]').forEach(input => input.addEventListener('focus', () => input.select()));
+
+// Sidebar sections fold away. The section holding the open page is opened by the server; the others remember what each
+// person last chose (on this computer). When the menu is collapsed to icons, every section shows its icons.
+(() => {
+  const shell = document.querySelector('[data-app-shell]');
+  const groups = [...document.querySelectorAll('[data-nav-group]')];
+  if (!groups.length) return;
+  const KEY = 'sparkvy-nav-open';
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  const hasActive = (g) => !!g.querySelector('.nav-item.is-active');
+  const apply = () => {
+    const collapsed = shell?.classList.contains('is-collapsed');
+    groups.forEach((g) => { g.open = collapsed || hasActive(g) || saved[g.dataset.navGroup] === true; });
+  };
+  apply();
+  groups.forEach((g) => g.addEventListener('toggle', () => {
+    if (shell?.classList.contains('is-collapsed') || hasActive(g)) return;
+    saved[g.dataset.navGroup] = g.open;
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* storage blocked */ }
+  }));
+  document.querySelector('[data-sidebar-toggle]')?.addEventListener('click', () => setTimeout(apply, 0));
+})();
+
+// Loading feedback: a thin line at the top while the next page loads, and a spinner on the button that saved a form,
+// so a slow save never looks stuck and nobody presses twice. The button is NOT disabled (that would drop its
+// name/value, which tells the server e.g. "save draft" from "issue"). Downloads never leave the page, so everything
+// resets after a few seconds, and when the browser shows a page again from its back/forward cache.
+(() => {
+  const bar = document.createElement('div');
+  bar.className = 'page-progress'; bar.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(bar);
+  let timer = null;
+  const reset = () => {
+    clearTimeout(timer);
+    bar.classList.remove('is-on');
+    document.querySelectorAll('.is-busy').forEach((el) => { el.classList.remove('is-busy'); el.removeAttribute('aria-busy'); });
+    document.querySelectorAll('form[data-busy]').forEach((f) => delete f.dataset.busy);
+  };
+  const start = (button) => {
+    bar.classList.add('is-on');
+    if (button) { button.classList.add('is-busy'); button.setAttribute('aria-busy', 'true'); }
+    clearTimeout(timer); timer = setTimeout(reset, 9000);
+  };
+  const isDownload = (url) => /export|download|\.pdf|\.xlsx|\.csv|\/pdf\b|print|label/i.test(url || '');
+
+  document.addEventListener('submit', (event) => {
+    const form = event.target;
+    const button = event.submitter;
+    if (form.dataset.busy) { event.preventDefault(); return; }   // second click while the first save is running
+    if (form.target && form.target !== '_self') return;
+    if (form.hasAttribute('data-no-busy') || button?.hasAttribute('data-no-busy') || button?.formTarget) return;
+    const action = button?.formAction || form.action;
+    setTimeout(() => {                                            // let page scripts cancel the submit first
+      if (event.defaultPrevented) return;
+      if (isDownload(action)) return;
+      form.dataset.busy = '1';
+      start(button && button.matches('button, input[type=submit]') ? button : null);
+    }, 0);
+  });
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (link.target && link.target !== '_self') return;
+    if (link.hasAttribute('download') || link.hasAttribute('data-no-busy') || isDownload(link.href)) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search)) return;
+    start(null);
+  });
+  window.addEventListener('pageshow', reset);
+})();

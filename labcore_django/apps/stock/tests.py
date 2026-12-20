@@ -168,7 +168,7 @@ class ScreenTests(Scenario):
                            ("stock:serials", []), ("stock:openings", []), ("stock:labels", []), ("stock:pos", []), ("stock:item", [self.buffer.pk]),
                            ("stock:batch", [batch.pk])]:
             self.assertEqual(self.client.get(reverse(name, args=args)).status_code, 200, name)
-        self.assertContains(self.client.get(reverse("stock:labels") + f"?item={self.acetone.pk}&copies=2"), "<svg", count=2)
+        self.assertContains(self.client.get(reverse("stock:labels") + f"?item={self.acetone.pk}&copies=2"), 'aria-label="Barcode ACE-1L"', count=2)
         self.assertEqual(self.client.get(reverse("stock:index") + "?export=xlsx").status_code, 200)
         found = self.client.get(reverse("stock:lookup") + "?code=ACE-1L").json()["items"]
         self.assertEqual(found[0]["name"], "Acetone 1 L")

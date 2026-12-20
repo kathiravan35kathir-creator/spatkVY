@@ -22,7 +22,41 @@ def index(request):
     links = PaymentLink.objects.select_related("document").order_by("-created_at")[:30]
     return render(request, "integrations/index.html", {"active_module": "integrations", "page_title": "Integrations", "status": services.status(),
                                                        "links": links, "irns": EInvoice.objects.select_related("document").order_by("-ack_date")[:20],
-                                                       "ewbs": EWayBill.objects.select_related("document").order_by("-generated_at")[:20]})
+                                                       "ewbs": EWayBill.objects.select_related("document").order_by("-generated_at")[:20],
+                                                       "email": _email_status()})
+
+
+def _email_status():
+    from django.conf import settings
+    from apps.notify.providers.registry import is_live
+    return {"ready": is_live("email") and settings.EMAIL_PROVIDER != "console", "host": settings.EMAIL_HOST,
+            "account": settings.EMAIL_HOST_USER, "provider": settings.EMAIL_PROVIDER}
+
+
+@require_POST
+@permission_required("auth.change_user", raise_exception=True)
+def test_email(request):
+    """Owner: send one test email straight away, to check the email account in .env works."""
+    from django.core.validators import validate_email
+    from django.core.exceptions import ValidationError
+    from apps.notify.providers.base import EmailMessageData
+    from apps.notify.providers.registry import email as email_provider
+    to = request.POST.get("to", "").strip()
+    try:
+        validate_email(to)
+    except ValidationError:
+        messages.error(request, "Enter the email address to send the test to.")
+        return redirect("integrations:index")
+    if not _email_status()["ready"]:
+        messages.error(request, "Email is not set up yet: put the Gmail address and app password in .env, then restart the server.")
+        return redirect("integrations:index")
+    text = "This is a test email from SparkVy. If you can read it, customer emails will be delivered."
+    result = email_provider().send(EmailMessageData(to, "SparkVy test email", f"<p>{text}</p>", text))
+    if result.ok:
+        messages.success(request, f"Test email sent to {to}. Check that inbox (and its spam folder).")
+    else:
+        messages.error(request, f"The test email was not sent: {result.error}")
+    return redirect("integrations:index")
 
 
 def _back(doc):

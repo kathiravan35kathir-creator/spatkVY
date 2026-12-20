@@ -2,6 +2,7 @@
 import datetime
 
 from django import forms
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
 from django.core.exceptions import PermissionDenied
@@ -14,6 +15,7 @@ from apps.billing.models import Document
 from apps.core import audit
 from apps.core.models import AuditLog, CompanyProfile
 from apps.ledger.models import FinancialYear, Voucher
+from apps.notify.providers.registry import is_live
 
 from . import dataio, services
 from .models import RecurringInvoice
@@ -33,7 +35,8 @@ def index(request):
     fy_start = FinancialYear.bounds(today)[0]
     return render(request, "tools/index.html", _ctx(
         page_title="Automation and data", overdue=overdue, recurring=RecurringInvoice.objects.filter(is_deleted=False).select_related("customer", "last_document"),
-        kinds=list(dataio.KINDS.items()), today=today, fy_start=fy_start, gap=services.REMINDER_GAP_DAYS))
+        kinds=list(dataio.KINDS.items()), today=today, fy_start=fy_start, gap=services.REMINDER_GAP_DAYS,
+        auto_reminders=settings.AUTO_REMINDERS, messaging_ready=is_live("whatsapp") or is_live("email")))
 
 
 @require_POST
@@ -42,6 +45,10 @@ def reminders_run(request):
     only = None
     if request.POST.get("doc"):
         only = list(Document.objects.filter(pk=request.POST["doc"]))
+    from apps.notify.providers.registry import not_set_up
+    if len(not_set_up(["whatsapp", "email"])) == 2:
+        messages.error(request, "No reminders sent: WhatsApp and email are not set up on this system.")
+        return redirect("tools:index")
     sent, skipped = services.send_reminders(only=only)
     messages.success(request, f"{len(sent)} reminder(s) sent." + (f" {len(skipped)} skipped (reminded in the last {services.REMINDER_GAP_DAYS} days, or no phone/email)." if skipped else ""))
     return redirect("tools:index")

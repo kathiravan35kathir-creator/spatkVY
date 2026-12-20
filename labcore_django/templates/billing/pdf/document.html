@@ -62,5 +62,6 @@
   {% if t.show_receiver_sign %}<div class="receiver"><div class="line"></div><div class="small">Receiver's signature</div></div>{% endif %}
   <div class="sign">For <b>{{ company.legal_name }}</b>{% if signature %}<img src="{{ signature }}" alt="">{% else %}<div style="height:44px"></div>{% endif %}<div class="small">{{ t.signatory_label }}</div></div>
 </div>
+{% if t.quote_text %}<div class="quote">{{ t.quote_text }}</div>{% endif %}
 {% if t.footer_text %}<p class="small muted footer-text">{{ t.footer_text }}</p>{% endif %}
 </body></html>

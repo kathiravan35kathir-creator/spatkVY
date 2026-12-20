@@ -31,6 +31,6 @@ def shell_context(request):
     if user is not None and user.is_authenticated:
         from apps.accounts.roles import role_of
         data["staff_role"] = role_of(user)
-        from apps.accounts.models import text_size_of
-        data["text_size"] = text_size_of(user)
+        from apps.accounts.models import display_of
+        data["text_size"], data["theme"] = display_of(user)
     return data

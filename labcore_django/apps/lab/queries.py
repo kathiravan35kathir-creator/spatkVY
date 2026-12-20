@@ -89,6 +89,7 @@ def live_samples(limit=15, days=3):
                .annotate(last_change=Max("jobs__status_logs__changed_at"))
                .annotate(last_activity=Greatest("last_change", "received_at", "request__submitted_at"))
                .select_related("request")
+               .prefetch_related("jobs")
                .order_by("-last_activity")[:limit])
     rows = []
     for sample in samples:

@@ -1,4 +1,4 @@
-# Builds the installable SparkVy package: a zip that is extracted on any Windows 10/11 PC and run with SparkVy.exe.
+﻿# Builds the installable SparkVy package: a zip that is extracted on any Windows 10/11 PC and run with SparkVy.exe.
 #   powershell -NoProfile -ExecutionPolicy Bypass -File packaging\build.ps1
 # Output: packaging\out\SparkVy\ (the folder) and packaging\out\SparkVy-<version>-win-x64.zip
 #
@@ -56,9 +56,9 @@ if ($LASTEXITCODE -ne 0) { throw "Launcher build failed" }
 Step "Copying the app"
 $app = Join-Path $Out "app"
 Copy-Tree $Project $app `
-    -xd @((Join-Path $Project ".venv"), (Join-Path $Project "packaging"), (Join-Path $Project "staticfiles"), (Join-Path $Project "media"),
-          (Join-Path $Project "private_media"), (Join-Path $Project "data"), (Join-Path $Project "logs"), "__pycache__", ".git", ".pytest_cache", "node_modules") `
-    -xf @(".env", ".env.*", "*.sqlite3", "*.sqlite3-*", "*.log", "tests.py", "tests_*.py", "docker-compose*.yml", "run-*.ps1", "*.pyc")
+    -xd @(".venv", ".venv-*", (Join-Path $Project "packaging"), (Join-Path $Project "staticfiles"), (Join-Path $Project "media"),
+          (Join-Path $Project "private_media"), (Join-Path $Project "data"), (Join-Path $Project "logs"), "__pycache__", ".git", ".pytest_cache", "node_modules", "venv") `
+    -xf @(".env", ".env.*", "*.sqlite3", "*.sqlite3-*", "*.log", "tests.py", "tests_*.py", "docker-compose*.yml", "*.ps1", "*.pyc")
 Copy-Item (Join-Path $PSScriptRoot "sparkvy_service.py") $app
 Copy-Item (Join-Path $PSScriptRoot "README.txt") $Out
 
@@ -69,7 +69,8 @@ Copy-Tree $PyHome $py -xd @((Join-Path $PyHome "Lib\site-packages"), (Join-Path 
                            (Join-Path $PyHome "Lib\tkinter"), (Join-Path $PyHome "Lib\turtledemo"), (Join-Path $PyHome "tcl"),
                            (Join-Path $PyHome "Scripts"), (Join-Path $PyHome "include"), (Join-Path $PyHome "libs"), (Join-Path $PyHome "Doc"), "__pycache__") `
                       -xf @("_tkinter.pyd", "tcl*.dll", "tk*.dll", "*.pyc")
-Copy-Tree (Join-Path $Venv "Lib\site-packages") (Join-Path $py "Lib\site-packages") -xd @("__pycache__", "pip") -xf @("*.pyc")
+# boto3/botocore/s3transfer are only for cloud (S3) storage, never used by the installed copy (about 30 MB)
+Copy-Tree (Join-Path $Venv "Lib\site-packages") (Join-Path $py "Lib\site-packages") -xd @("__pycache__", "pip", "boto3", "botocore", "s3transfer", "boto3-*", "botocore-*", "s3transfer-*") -xf @("*.pyc")
 
 # --- PostgreSQL ------------------------------------------------------------------------------------------
 Step "Copying PostgreSQL from $PgHome"

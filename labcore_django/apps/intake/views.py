@@ -36,7 +36,7 @@ class FormLinkListView(PermissionRequiredMixin, ExcelExportMixin, ListView):
     export_headers = ["Created", "Customer", "Contact", "Mobile", "Email", "Tests", "Status", "Expires", "Opened", "Submitted", "Sent by"]
 
     def get_queryset(self):
-        qs = FormLink.objects.select_related("created_by").prefetch_related("test_types")
+        qs = FormLink.objects.select_related("created_by", "sample_request").prefetch_related("test_types")
         q = self.request.GET.get("q", "").strip()
         if q:
             qs = qs.filter(Q(customer_name__icontains=q) | Q(contact_name__icontains=q) | Q(mobile__icontains=q) | Q(email__icontains=q))
@@ -89,8 +89,7 @@ def send_form_link(request):
                                                   source="staff" if fill_here else "link")
         if fill_here:
             return render(request, "intake/fill_here.html", {"url": services.form_url(raw), "link": link, "page_title": "Fill the form now", "active_module": "form_links"})
-        messages.success(request, f"Form link sent to {contact.name} on WhatsApp{' and email' if contact.email else ''}.")
-        return redirect("intake:links")
+        return _after_send(request, link, raw, contact.name, bool(contact.email))
     return render(request, "intake/send_form_link.html", {"form": form, "page_title": "Send form link", "active_module": "form_links"})
 
 
@@ -105,9 +104,20 @@ def resend_form_link(request, pk):
         services.revoke(old, request.user)
         contact = old.contact or Contact.objects.filter(customer_id=old.customer_id, mobile=old.mobile).first() or Contact.objects.create(
             customer_id=old.customer_id, name=old.contact_name, mobile=old.mobile, email=old.email, created_by=request.user, updated_by=request.user)
-        services.create_form_link(customer=old.customer, contact=contact, test_types=list(old.test_types.all()), user=request.user,
-                                  allow_add_forms=old.allow_add_forms)
-    messages.success(request, f"A new link was sent to {old.contact_name}. The old link no longer works.")
+        link, raw = services.create_form_link(customer=old.customer, contact=contact, test_types=list(old.test_types.all()), user=request.user,
+                                              allow_add_forms=old.allow_add_forms)
+    messages.info(request, "The old link no longer works.")
+    return _after_send(request, link, raw, old.contact_name, bool(contact.email))
+
+
+def _after_send(request, link, raw, name, has_email):
+    """Say truthfully what went out. If WhatsApp is not set up, show the link so staff can send it themselves."""
+    from apps.notify.providers.registry import is_live
+    live = [label for channel, label in (("whatsapp", "WhatsApp"), ("email", "email")) if (channel != "email" or has_email) and is_live(channel)]
+    if not live:
+        return render(request, "intake/fill_here.html", {"url": services.form_url(raw), "link": link, "not_sent": True,
+                                                         "page_title": "Send this link yourself", "active_module": "form_links"})
+    messages.success(request, f"Form link sent to {name} by {' and '.join(live)}. Delivery shows in the Message log.")
     return redirect("intake:links")
 
 

@@ -40,3 +40,10 @@ next-env.d.ts
 /.wrangler/
 /outputs/
 /work/
+
+# SparkVy runtime data (never commit customer files, logs or build output)
+labcore_django/private_media/
+labcore_django/media/
+labcore_django/logs/
+labcore_django/data/
+*.dump

@@ -1,0 +1,52 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sparkvy-admin",
+      "runtimeExecutable": "labcore_django/.venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "labcore_django/manage.py",
+        "runserver",
+        "127.0.0.1:8000",
+        "--noreload"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "sparkvy-portal",
+      "runtimeExecutable": "labcore_django/.venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "labcore_django/manage.py",
+        "runserver",
+        "127.0.0.1:8001",
+        "--noreload",
+        "--settings=config.settings.portal_development"
+      ],
+      "port": 8001
+    },
+    {
+      "name": "sparkvy-office",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "labcore_django/run-office-server.ps1"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "sparkvy-cloudflare",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "labcore_django/run-cloudflare-tunnel.ps1"
+      ],
+      "port": 8002
+    }
+  ]
+}

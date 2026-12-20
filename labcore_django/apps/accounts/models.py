@@ -40,8 +40,24 @@ class StaffProfile(models.Model):
     text_size = models.CharField("Screen and text size", max_length=8, choices=TextSize.choices, default=TextSize.NORMAL,
                                  help_text="Each person picks their own; it changes only their screen")
 
+    class Theme(models.TextChoices):
+        LIGHT = "light", "Light"
+        DARK = "dark", "Dark"
+        SYSTEM = "system", "Same as this computer"
+
+    theme = models.CharField("Colours", max_length=8, choices=Theme.choices, default=Theme.LIGHT,
+                             help_text="Light or dark screens; each person picks their own")
+
     def __str__(self):
         return f"{self.user.username} profile"
+
+
+def display_of(user) -> tuple[str, str]:
+    """(text size, theme) for this person, in one query."""
+    if not getattr(user, "is_authenticated", False):
+        return StaffProfile.TextSize.NORMAL, StaffProfile.Theme.LIGHT
+    row = StaffProfile.objects.filter(user=user).values_list("text_size", "theme").first()
+    return (row[0] or StaffProfile.TextSize.NORMAL, row[1] or StaffProfile.Theme.LIGHT) if row else (StaffProfile.TextSize.NORMAL, StaffProfile.Theme.LIGHT)
 
 
 def text_size_of(user) -> str:

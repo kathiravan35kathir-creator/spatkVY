@@ -54,11 +54,14 @@
 </article>
 {% if doc.status != "cancelled" and perms.billing.issue_document %}
 <article class="card detail-card"><h2>Send to customer</h2>
-<form method="post" action="{% url 'billing:share' doc.pk %}" class="form-grid">{% csrf_token %}
-<label class="field"><span>Mobile (WhatsApp)</span><input type="text" name="mobile" value="{{ doc.contact_phone }}" maxlength="15"></label>
-<label class="field"><span>Email</span><input type="email" name="email" value="{{ doc.contact_email }}"></label>
-<div class="field field--wide"><label class="choice"><input type="checkbox" name="channel" value="whatsapp" checked> WhatsApp</label> <label class="choice"><input type="checkbox" name="channel" value="email" checked> Email</label></div>
-<div class="field field--wide"><button class="button button--primary" type="submit">Send PDF link</button> <span class="hint">The link works for 30 days.</span></div></form>
+<form method="post" action="{% url 'billing:share' doc.pk %}" class="share-form">{% csrf_token %}
+<fieldset class="share-choice"><legend>How do you want to send it?</legend>
+<label class="share-option"><input type="radio" name="channel" value="whatsapp"{% if not email_ready or wa_ready %} checked{% endif %}><span class="share-option__body">{% icon "message" %}<strong>WhatsApp</strong><small>{% if wa_ready %}PDF link to their mobile{% else %}Not set up yet{% endif %}</small></span></label>
+<label class="share-option"><input type="radio" name="channel" value="email"{% if email_ready and not wa_ready %} checked{% endif %}><span class="share-option__body">{% icon "mail" %}<strong>Email</strong><small>{% if email_ready %}PDF attached, plus a link{% else %}Not set up yet{% endif %}</small></span></label>
+</fieldset>
+<label class="field share-to share-to--whatsapp"><span>Mobile number</span><input type="text" name="mobile" value="{{ doc.contact_phone }}" maxlength="15" inputmode="tel"></label>
+<label class="field share-to share-to--email"><span>Email address</span><input type="email" name="email" value="{{ doc.contact_email }}"></label>
+<div class="share-actions"><button class="button button--primary" type="submit">Send</button> <span class="hint">The link works for 30 days.</span></div></form>
 {% for s in shares %}<p class="hint">Sent {{ s.created_at|date:"d M H:i" }} by {{ s.channel }} to {{ s.sent_to }}{% if s.opened_at %} · opened {{ s.opened_at|date:"d M H:i" }}{% endif %}</p>{% endfor %}
 </article>{% endif %}
 </section>{% endif %}

@@ -327,9 +327,11 @@ def day_book(start, end):
 
 
 def trial_balance(upto):
+    from apps.ledger.services import debit_credit_by_account
     rows, total_d, total_c = [], ZERO, ZERO
+    totals = debit_credit_by_account(upto=upto)
     for account in Account.objects.filter(is_deleted=False).order_by("code"):
-        d, c = _dc(Entry.objects.filter(account=account, voucher__date__lte=upto))
+        d, c = totals.get(account.pk, (ZERO, ZERO))
         net = d - c
         if not d and not c:
             continue

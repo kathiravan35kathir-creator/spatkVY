@@ -1,3 +1,8 @@
 {% extends "base.html" %}{% block content %}
+{% if not_sent %}
+<section class="page-heading"><div><span class="eyebrow">NOT SENT</span><h1>Send this link yourself</h1><p>WhatsApp and email are not set up on this system, so nothing was sent. Copy the link below and send it to the customer yourself (WhatsApp, SMS or email). It works once and expires {{ link.expires_at|date:"d M H:i" }}.</p></div></section>
+<section class="card detail-card"><label class="field"><span>Form link</span><input type="text" readonly value="{{ url }}" data-select-on-focus></label><p><a class="button button--secondary" href="{{ url }}" target="_blank" rel="noopener noreferrer">Open the form here instead</a></p><p class="muted">This page is the only place the link is shown. If you close it, use Resend on the Form links page.</p></section>
+{% else %}
 <section class="page-heading"><div><span class="eyebrow">WALK-IN CUSTOMER</span><h1>Fill the form now</h1><p>Nothing was sent. Open the form on this device (or hand the tablet to the customer). The link works once and expires {{ link.expires_at|date:"d M H:i" }}.</p></div></section>
-<section class="card detail-card"><p><a class="button button--primary" href="{{ url }}" target="_blank" rel="noopener noreferrer">Open sample form</a></p><p class="muted">This page is the only place the link is shown. If you close it, use Resend on the Form links page.</p></section>{% endblock %}
+<section class="card detail-card"><p><a class="button button--primary" href="{{ url }}" target="_blank" rel="noopener noreferrer">Open sample form</a></p><p class="muted">This page is the only place the link is shown. If you close it, use Resend on the Form links page.</p></section>
+{% endif %}{% endblock %}

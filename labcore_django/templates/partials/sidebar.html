@@ -1,41 +1,45 @@
 <aside class="sidebar" aria-label="Primary navigation" data-sidebar>
-  <div class="sidebar__brand"><span class="brand-mark" aria-hidden="true">{% if company_logo %}<img src="{{ company_logo }}" alt="">{% else %}SV{% endif %}</span><span class="brand-copy"><strong>{{ app_name }}</strong><small>A Hub of Interdisciplinary Science</small></span><button class="icon-button sidebar__collapse" type="button" aria-label="Collapse sidebar" aria-expanded="true" data-sidebar-toggle>‹</button></div>
+  <div class="sidebar__brand"><span class="brand-mark" aria-hidden="true">{% if company_logo %}<img src="{{ company_logo }}" alt="">{% else %}SV{% endif %}</span><span class="brand-copy"><strong>{{ app_name }}</strong><small>A Hub of Interdisciplinary Science</small></span><button class="icon-button sidebar__collapse" type="button" aria-label="Collapse sidebar" aria-expanded="true" data-sidebar-toggle>{% icon "chevron-left" %}</button></div>
   <div class="company-card"><span>COMPANY</span><strong>{{ company_name }}</strong><small>Private workspace</small></div>
-  <nav class="nav-list">
-    {% if perms.lab.view_testjob and not perms.lab.take_testjob or perms.lab.assign_testjob %}<a class="nav-item {% if active_module == 'dashboard' %}is-active{% endif %}" href="{% url 'core:dashboard' %}"><i>⌂</i><span>Dashboard</span></a>{% endif %}
-    <span class="nav-label">LABORATORY</span>
-    {% if perms.intake.record_inward %}<a class="nav-item {% if active_module == 'inward' %}is-active{% endif %}" href="{% url 'intake:inward_new' %}"><i>⇩</i><span>New sample entry</span></a>{% endif %}
-    {% if perms.lab.take_testjob %}<a class="nav-item {% if active_module == 'my_work' %}is-active{% endif %}" href="{% url 'lab:my_work' %}"><i>✎</i><span>My work</span></a>{% endif %}
-    {% if perms.intake.view_sample %}<a class="nav-item {% if active_module == 'inward_register' %}is-active{% endif %}" href="{% url 'intake:inward_register' %}"><i>▥</i><span>Inward register</span></a>{% endif %}
-    {% if perms.intake.view_formlink %}<a class="nav-item {% if active_module == 'form_links' %}is-active{% endif %}" href="{% url 'intake:links' %}"><i>✉</i><span>Form links</span></a>{% endif %}
-    {% if perms.intake.view_samplerequest %}<a class="nav-item {% if active_module == 'requests' %}is-active{% endif %}" href="{% url 'intake:requests' %}"><i>◉</i><span>Sample requests</span></a>{% endif %}
-    {% if perms.lab.view_testjob %}<a class="nav-item {% if active_module == 'lab_panel' %}is-active{% endif %}" href="{% url 'lab:panel' %}"><i>⌬</i><span>Lab panel</span></a>
-    <a class="nav-item {% if active_module == 'board' %}is-active{% endif %}" href="{% url 'lab:board' %}"><i>▤</i><span>Test tracker</span></a>{% endif %}
-    {% if perms.forms_builder.view_testtype %}<a class="nav-item {% if active_module == 'test_types' %}is-active{% endif %}" href="{% url 'forms_builder:index' %}"><i>☰</i><span>Test types</span></a>{% endif %}
-    <span class="nav-label">BUSINESS</span>
-    {% if perms.parties.view_party %}<a class="nav-item {% if active_module == 'parties' %}is-active{% endif %}" href="{% url 'parties:index' %}"><i>◎</i><span>Parties</span></a>{% endif %}
-    {% if perms.items.view_item %}<a class="nav-item {% if active_module == 'items' %}is-active{% endif %}" href="{% url 'items:index' %}"><i>◇</i><span>Items &amp; Services</span></a>{% endif %}
-    {% if perms.billing.view_document %}<span class="nav-label">BILLING</span>{% endif %}
-    {% if perms.billing.view_document %}<a class="nav-item {% if active_module == 'billing' and not slug and tab != 'payments' and page_title != 'Books and accounts' %}is-active{% endif %}" href="{% url 'billing:dashboard' %}"><i>₹</i><span>Billing</span></a>
-    <a class="nav-item {% if slug == 'invoices' %}is-active{% endif %}" href="{% url 'billing:list' 'invoices' %}"><i>▣</i><span>Invoices</span></a>
-    <a class="nav-item {% if slug == 'quotations' or slug == 'proformas' %}is-active{% endif %}" href="{% url 'billing:list' 'quotations' %}"><i>❏</i><span>Quotations &amp; proformas</span></a>
-    <a class="nav-item {% if slug == 'sale-orders' or slug == 'challans' %}is-active{% endif %}" href="{% url 'billing:list' 'sale-orders' %}"><i>☑</i><span>Orders &amp; challans</span></a>
-    <a class="nav-item {% if slug == 'credit-notes' %}is-active{% endif %}" href="{% url 'billing:list' 'credit-notes' %}"><i>↺</i><span>Credit notes</span></a>{% endif %}
-    {% if perms.billing.view_payment %}<a class="nav-item {% if tab == 'payments' and active_module == 'billing' or active_module == 'receipts' %}is-active{% endif %}" href="{% url 'billing:payments' %}"><i>↓</i><span>Receipts</span></a>{% endif %}
-    {% if perms.purchases.view_bill %}<a class="nav-item {% if active_module == 'purchases' and tab != 'payments' %}is-active{% endif %}" href="{% url 'purchases:index' %}"><i>⇩</i><span>Purchases</span></a>{% endif %}
-    {% if perms.purchases.view_supplierpayment %}<a class="nav-item {% if active_module == 'purchases' and tab == 'payments' %}is-active{% endif %}" href="{% url 'purchases:payments' %}"><i>↑</i><span>Payments out</span></a>{% endif %}
-    {% if perms.expenses.view_expense %}<a class="nav-item {% if active_module == 'expenses' %}is-active{% endif %}" href="{% url 'expenses:list' 'expenses' %}"><i>✎</i><span>Expenses</span></a>{% endif %}
-    {% if perms.stock.view_movement %}<a class="nav-item {% if active_module == 'stock' and tab != 'pos' %}is-active{% endif %}" href="{% url 'stock:index' %}"><i>▦</i><span>Stock</span></a>{% endif %}
-    {% if perms.billing.issue_document %}<a class="nav-item {% if active_module == 'stock' and tab == 'pos' %}is-active{% endif %}" href="{% url 'stock:pos' %}"><i>⊞</i><span>Quick sale (POS)</span></a>{% endif %}
-    {% if perms.ledger.view_account %}<a class="nav-item {% if active_module == 'cash_bank' %}is-active{% endif %}" href="{% url 'cash_bank:index' %}"><i>⌂</i><span>Cash &amp; bank</span></a>{% endif %}
-    {% if perms.billing.view_reports %}<a class="nav-item {% if active_module == 'reports' %}is-active{% endif %}" href="{% url 'reports:index' %}"><i>▥</i><span>Reports</span></a>{% endif %}
-    {% if perms.ledger.view_account %}<a class="nav-item {% if page_title == 'Books and accounts' %}is-active{% endif %}" href="{% url 'billing:books' %}"><i>☷</i><span>Books</span></a>{% endif %}
-    <span class="nav-label">ADMIN</span>
-    {% if perms.auth.view_user %}<a class="nav-item {% if active_module == 'users' %}is-active{% endif %}" href="{% url 'accounts:users' %}"><i>☺</i><span>Staff users</span></a>{% endif %}
-    {% if perms.billing.view_document %}<a class="nav-item {% if active_module == 'integrations' %}is-active{% endif %}" href="{% url 'integrations:index' %}"><i>⇆</i><span>Integrations</span></a>
-    <a class="nav-item {% if active_module == 'tools' %}is-active{% endif %}" href="{% url 'tools:index' %}"><i>⟳</i><span>Automation &amp; data</span></a>{% endif %}
-    <a class="nav-item {% if active_module == 'settings' or active_module == 'company' %}is-active{% endif %}" href="{% url 'core:settings' %}"><i>⚙</i><span>Settings</span></a>
-    {% if perms.notify.view_messagelog %}<a class="nav-item {% if active_module == 'messages' %}is-active{% endif %}" href="{% url 'notify:index' %}"><i>✆</i><span>Message log</span></a>{% endif %}
-    {% if perms.core.view_auditlog %}<a class="nav-item {% if active_module == 'audit' %}is-active{% endif %}" href="{% url 'core:audit' %}"><i>⎙</i><span>Audit log</span></a>{% endif %}
-  </nav>
+  <nav class="nav-list">{% with sec=active_module|nav_section %}
+    {% if perms.lab.view_testjob and not perms.lab.take_testjob or perms.lab.assign_testjob %}<a class="nav-item {% if active_module == 'dashboard' %}is-active{% endif %}" href="{% url 'core:dashboard' %}">{% icon "home" %}<span>Dashboard</span></a>{% endif %}
+    {% if perms.intake.record_inward or perms.lab.take_testjob or perms.intake.view_sample or perms.intake.view_formlink or perms.intake.view_samplerequest or perms.lab.view_testjob or perms.forms_builder.view_testtype %}<details class="nav-group" data-nav-group="lab"{% if sec == "lab" %} open{% endif %}><summary class="nav-label">Laboratory{% icon "chevron-down" "nav-group__chev" %}</summary>
+    {% if perms.intake.record_inward %}<a class="nav-item {% if active_module == 'inward' %}is-active{% endif %}" href="{% url 'intake:inward_new' %}">{% icon "inbox-in" %}<span>New sample entry</span></a>{% endif %}
+    {% if perms.lab.take_testjob %}<a class="nav-item {% if active_module == 'my_work' %}is-active{% endif %}" href="{% url 'lab:my_work' %}">{% icon "my-work" %}<span>My work</span></a>{% endif %}
+    {% if perms.intake.view_sample %}<a class="nav-item {% if active_module == 'inward_register' %}is-active{% endif %}" href="{% url 'intake:inward_register' %}">{% icon "register" %}<span>Inward register</span></a>{% endif %}
+    {% if perms.intake.view_formlink %}<a class="nav-item {% if active_module == 'form_links' %}is-active{% endif %}" href="{% url 'intake:links' %}">{% icon "mail" %}<span>Form links</span></a>{% endif %}
+    {% if perms.intake.view_samplerequest %}<a class="nav-item {% if active_module == 'requests' %}is-active{% endif %}" href="{% url 'intake:requests' %}">{% icon "flask" %}<span>Sample requests</span></a>{% endif %}
+    {% if perms.lab.view_testjob %}<a class="nav-item {% if active_module == 'lab_panel' %}is-active{% endif %}" href="{% url 'lab:panel' %}">{% icon "microscope" %}<span>Lab panel</span></a>
+    <a class="nav-item {% if active_module == 'board' %}is-active{% endif %}" href="{% url 'lab:board' %}">{% icon "kanban" %}<span>Test tracker</span></a>{% endif %}
+    {% if perms.forms_builder.view_testtype %}<a class="nav-item {% if active_module == 'test_types' %}is-active{% endif %}" href="{% url 'forms_builder:index' %}">{% icon "list" %}<span>Test types</span></a>{% endif %}
+    </details>{% endif %}
+    {% if perms.parties.view_party or perms.items.view_item %}<details class="nav-group" data-nav-group="business"{% if sec == "business" %} open{% endif %}><summary class="nav-label">Business{% icon "chevron-down" "nav-group__chev" %}</summary>
+    {% if perms.parties.view_party %}<a class="nav-item {% if active_module == 'parties' %}is-active{% endif %}" href="{% url 'parties:index' %}">{% icon "users" %}<span>Parties</span></a>{% endif %}
+    {% if perms.items.view_item %}<a class="nav-item {% if active_module == 'items' %}is-active{% endif %}" href="{% url 'items:index' %}">{% icon "box" %}<span>Items &amp; Services</span></a>{% endif %}
+    </details>{% endif %}
+    {% if perms.billing.view_document or perms.billing.view_payment or perms.purchases.view_bill or perms.purchases.view_supplierpayment or perms.expenses.view_expense or perms.stock.view_movement or perms.ledger.view_account or perms.billing.view_reports %}<details class="nav-group" data-nav-group="money"{% if sec == "money" %} open{% endif %}><summary class="nav-label">Billing &amp; accounts{% icon "chevron-down" "nav-group__chev" %}</summary>
+    {% if perms.billing.view_document %}<a class="nav-item {% if active_module == 'billing' and not slug and tab != 'payments' and page_title != 'Books and accounts' %}is-active{% endif %}" href="{% url 'billing:dashboard' %}">{% icon "rupee" %}<span>Billing</span></a>
+    <a class="nav-item {% if slug == 'invoices' %}is-active{% endif %}" href="{% url 'billing:list' 'invoices' %}">{% icon "invoice" %}<span>Invoices</span></a>
+    <a class="nav-item {% if slug == 'quotations' or slug == 'proformas' %}is-active{% endif %}" href="{% url 'billing:list' 'quotations' %}">{% icon "quote" %}<span>Quotations &amp; proformas</span></a>
+    <a class="nav-item {% if slug == 'sale-orders' or slug == 'challans' %}is-active{% endif %}" href="{% url 'billing:list' 'sale-orders' %}">{% icon "order" %}<span>Orders &amp; challans</span></a>
+    <a class="nav-item {% if slug == 'credit-notes' %}is-active{% endif %}" href="{% url 'billing:list' 'credit-notes' %}">{% icon "credit-note" %}<span>Credit notes</span></a>{% endif %}
+    {% if perms.billing.view_payment %}<a class="nav-item {% if tab == 'payments' and active_module == 'billing' or active_module == 'receipts' %}is-active{% endif %}" href="{% url 'billing:payments' %}">{% icon "money-in" %}<span>Receipts</span></a>{% endif %}
+    {% if perms.purchases.view_bill %}<a class="nav-item {% if active_module == 'purchases' and tab != 'payments' %}is-active{% endif %}" href="{% url 'purchases:index' %}">{% icon "cart" %}<span>Purchases</span></a>{% endif %}
+    {% if perms.purchases.view_supplierpayment %}<a class="nav-item {% if active_module == 'purchases' and tab == 'payments' %}is-active{% endif %}" href="{% url 'purchases:payments' %}">{% icon "money-out" %}<span>Payments out</span></a>{% endif %}
+    {% if perms.expenses.view_expense %}<a class="nav-item {% if active_module == 'expenses' %}is-active{% endif %}" href="{% url 'expenses:list' 'expenses' %}">{% icon "wallet" %}<span>Expenses</span></a>{% endif %}
+    {% if perms.stock.view_movement %}<a class="nav-item {% if active_module == 'stock' and tab != 'pos' %}is-active{% endif %}" href="{% url 'stock:index' %}">{% icon "layers" %}<span>Stock</span></a>{% endif %}
+    {% if perms.billing.issue_document %}<a class="nav-item {% if active_module == 'stock' and tab == 'pos' %}is-active{% endif %}" href="{% url 'stock:pos' %}">{% icon "bolt" %}<span>Quick sale (POS)</span></a>{% endif %}
+    {% if perms.ledger.view_account %}<a class="nav-item {% if active_module == 'cash_bank' %}is-active{% endif %}" href="{% url 'cash_bank:index' %}">{% icon "bank" %}<span>Cash &amp; bank</span></a>{% endif %}
+    {% if perms.billing.view_reports %}<a class="nav-item {% if active_module == 'reports' %}is-active{% endif %}" href="{% url 'reports:index' %}">{% icon "chart" %}<span>Reports</span></a>{% endif %}
+    {% if perms.ledger.view_account %}<a class="nav-item {% if page_title == 'Books and accounts' %}is-active{% endif %}" href="{% url 'billing:books' %}">{% icon "book" %}<span>Books</span></a>{% endif %}
+    </details>{% endif %}
+    {% if True %}<details class="nav-group" data-nav-group="admin"{% if sec == "admin" %} open{% endif %}><summary class="nav-label">Admin{% icon "chevron-down" "nav-group__chev" %}</summary>
+    {% if perms.auth.view_user %}<a class="nav-item {% if active_module == 'users' %}is-active{% endif %}" href="{% url 'accounts:users' %}">{% icon "user-key" %}<span>Staff users</span></a>{% endif %}
+    {% if perms.billing.view_document %}<a class="nav-item {% if active_module == 'integrations' %}is-active{% endif %}" href="{% url 'integrations:index' %}">{% icon "plug" %}<span>Integrations</span></a>
+    <a class="nav-item {% if active_module == 'tools' %}is-active{% endif %}" href="{% url 'tools:index' %}">{% icon "refresh" %}<span>Automation &amp; data</span></a>{% endif %}
+    <a class="nav-item {% if active_module == 'settings' or active_module == 'company' %}is-active{% endif %}" href="{% url 'core:settings' %}">{% icon "settings" %}<span>Settings</span></a>
+    {% if perms.notify.view_messagelog %}<a class="nav-item {% if active_module == 'messages' %}is-active{% endif %}" href="{% url 'notify:index' %}">{% icon "message" %}<span>Message log</span></a>{% endif %}
+    {% if perms.core.view_auditlog %}<a class="nav-item {% if active_module == 'audit' %}is-active{% endif %}" href="{% url 'core:audit' %}">{% icon "shield" %}<span>Audit log</span></a>{% endif %}
+</details>{% endif %}
+      {% endwith %}</nav>
 </aside>

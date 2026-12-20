@@ -112,6 +112,12 @@ namespace SparkVyLauncher
                 Fail("SparkVy cannot run from Program Files (Windows does not let it save data there). Move the SparkVy folder to C:\\SparkVy or Documents and run it again.");
                 return;
             }
+            if (root.IndexOf("OneDrive", StringComparison.OrdinalIgnoreCase) >= 0 || root.IndexOf("Dropbox", StringComparison.OrdinalIgnoreCase) >= 0
+                || root.IndexOf("Google Drive", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                Fail("SparkVy cannot run inside a OneDrive / Dropbox / Google Drive folder: syncing the live database can damage it. Move the SparkVy folder to C:\\SparkVy and run it again. (Copying the backups folder to the cloud is fine.)");
+                return;
+            }
             if (root.IndexOf(Path.GetTempPath(), StringComparison.OrdinalIgnoreCase) == 0 || root.ToLowerInvariant().Contains(".zip"))
             {
                 Fail("It looks like SparkVy is being run from inside the zip. Right-click the zip, choose 'Extract All...', then run SparkVy.exe from the extracted folder.");

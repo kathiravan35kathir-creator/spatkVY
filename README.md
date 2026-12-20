@@ -1,98 +1,33 @@
-# vinext-starter
+# SparkVy
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+Lab management for **SparkVy Advanced Research & Innovations**: sample intake and reception, lab testing,
+reports, billing (GST), purchases, stock, cash and bank, and reports. Django 5.2 LTS + PostgreSQL 17.
 
-## Prerequisites
+## What is in this repository
 
-- Node.js `>=22.13.0`
+| Folder | What it is |
+|---|---|
+| [`labcore_django/`](labcore_django/) | The system: staff web app and customer form site. Setup, settings and commands: [`labcore_django/README.md`](labcore_django/README.md) |
+| [`labcore_django/packaging/`](labcore_django/packaging/) | Builds the installable zip: unzip on any Windows PC, double-click `SparkVy.exe` |
+| [`desktop/`](desktop/) | Optional Windows desktop client that talks to the server API ([`docs/DESKTOP.md`](docs/DESKTOP.md)) |
+| [`docs/`](docs/) | Office setup, API, plans and reviews ([`docs/reports/`](docs/reports/)) |
+| `vercel.json` | Optional cloud deployment of the two Django services |
 
-## Quick Start
+The old Next.js prototype lives on the branch `archive/nextjs-site`.
 
-```bash
-npm install
-npm run dev
-npm run build
-```
+## Ways to run it
 
-This starter does not use `wrangler.jsonc`.
+- **Office server (this PC):** `labcore_django\run-office-server.ps1`. Staff PCs open `http://<this PC>:8000/`.
+  The nightly backup and daily jobs run from `labcore_django\nightly-backup.ps1` (Windows scheduled task, 2 AM;
+  backups in `C:\SparkVy-Backups`, last 30 kept). See [`docs/OFFICE-SETUP.md`](docs/OFFICE-SETUP.md).
+- **Installed copy on another PC:** build with `labcore_django\packaging\build.ps1`, give the zip,
+  extract, run `SparkVy.exe` (own database, daily backups, first-run setup page).
+- **Development:** see [`labcore_django/README.md`](labcore_django/README.md). Tests:
+  `python manage.py test --settings=config.settings.test` (also run by GitHub Actions on every push).
 
-## Included Shape
+## Messages and payments
 
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
-
-## Workspace Auth Headers
-
-OpenAI workspace sites can read the current user's email from
-`oai-authenticated-user-email`.
-
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
-
-Treat the full name as optional and fall back to email when it is absent:
-
-```tsx
-import { headers } from "next/headers";
-
-export default async function Home() {
-  const requestHeaders = await headers();
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
-```
-
-## Optional Dispatch-Owned ChatGPT Sign-In
-
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
-
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
-
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
-
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
-
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
-
-## Useful Commands
-
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
-
-## Learn More
-
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+WhatsApp, SMS, email and online payments work only after their keys are set in `labcore_django/.env`
+(`WHATSAPP_PROVIDER`, `EMAIL_PROVIDER`, `PAYMENT_PROVIDER` and their keys; see `.env.example`).
+Until then the system says "not set up, nothing was sent" and shows links to send by hand.
+Automatic nightly payment reminders: `AUTO_REMINDERS=True` (off by default).

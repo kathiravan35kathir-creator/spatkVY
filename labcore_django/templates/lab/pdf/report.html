@@ -29,6 +29,31 @@ h3 { margin: 14px 0 5px; font-size: 95%; text-transform: uppercase; letter-spaci
 .theme-certificate .head { flex-direction: column; align-items: center; text-align: center; }
 .theme-certificate .title { text-align: center; margin-top: 8px; } .theme-certificate .title h2 { font-style: italic; text-transform: none; font-size: 190%; }
 .theme-compact h3 { margin-top: 9px; } .theme-compact .grid { grid-template-columns: 1fr 1fr 1fr; }
+.quote { margin: 14px auto 0; text-align: center; font-style: italic; color: var(--accent); }
+.quote::before { content: "\201C"; } .quote::after { content: "\201D"; }
+/* Modern */
+.theme-modern .head { background: color-mix(in srgb, var(--accent) 7%, #fff); border: 0; border-radius: 12px; padding: 14px 16px; }
+.theme-modern h3 { display: inline-block; background: var(--accent); color: #fff; padding: 3px 10px; border-radius: 999px; font-size: 80%; }
+.theme-modern .results { border-radius: 10px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--accent) 25%, #fff); }
+.theme-modern .kv td { border-bottom-color: color-mix(in srgb, var(--accent) 10%, #fff); }
+/* Scientific */
+.theme-scientific .head { border: 1px solid color-mix(in srgb, var(--accent) 30%, #fff); border-radius: 8px; padding: 12px 14px;
+  background-image: linear-gradient(color-mix(in srgb, var(--accent) 9%, transparent) 1px, transparent 1px),
+                    linear-gradient(90deg, color-mix(in srgb, var(--accent) 9%, transparent) 1px, transparent 1px); background-size: 12px 12px; }
+.theme-scientific .head h1 { color: #0f172a; }
+.theme-scientific .title h2, .theme-scientific .results td.value { font-family: "Consolas", "Courier New", monospace; }
+.theme-scientific h3::before { content: "\25B8 "; }
+.theme-scientific .results thead th { background: color-mix(in srgb, var(--accent) 14%, #fff); color: #0f172a; border-bottom: 2px solid var(--accent); }
+.theme-scientific .quote { font-family: "Consolas", "Courier New", monospace; font-style: normal; } .theme-scientific .quote::before { content: "// "; } .theme-scientific .quote::after { content: ""; }
+/* Prestige */
+.theme-prestige { --gold: #b08d3c; }
+.theme-prestige .page { border: 3px double var(--gold); padding: 16px 20px; min-height: 250mm; }
+.theme-prestige .head { flex-direction: column; align-items: center; text-align: center; border-bottom: 3px double var(--gold); }
+.theme-prestige .head h1 { font-variant: small-caps; letter-spacing: .06em; font-weight: 600; font-size: 170%; }
+.theme-prestige .title { text-align: center; } .theme-prestige .title h2 { color: var(--gold); letter-spacing: .25em; font-weight: 400; }
+.theme-prestige h3 { color: var(--gold); letter-spacing: .16em; text-align: center; }
+.theme-prestige .results thead th { background: var(--accent); color: #f5e9c8; }
+.theme-prestige .quote { color: var(--gold); border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); padding: 5px 0; width: 60%; }
 </style></head>
 <body class="theme-{{ theme }}"><div class="page">
 <div class="head">
@@ -61,5 +86,6 @@ h3 { margin: 14px 0 5px; font-size: 95%; text-transform: uppercase; letter-spaci
 {% if t.show_notes and job.lab_notes %}<h3>Remarks</h3><div class="notes">{{ job.lab_notes }}</div>{% endif %}
 {% if t.disclaimer %}<div class="disclaimer">{{ t.disclaimer }}</div>{% endif %}
 <div class="sign"><div>For <b>{{ company.legal_name }}</b>{% if signature %}<img src="{{ signature }}" alt="">{% else %}<div style="height:46px"></div>{% endif %}{% if t.signatory_name %}<div>{{ t.signatory_name }}</div>{% endif %}<div class="small">{{ t.signatory_label }}</div></div></div>
+{% if t.quote_text %}<div class="quote">{{ t.quote_text }}</div>{% endif %}
 {% if t.footer_text %}<div class="footer">{{ t.footer_text }}</div>{% endif %}
 </div></body></html>

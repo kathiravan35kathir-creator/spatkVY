@@ -96,6 +96,15 @@ def _sum(qs):
                         c=Coalesce(Sum("credit"), Value(ZERO), output_field=money))
 
 
+def debit_credit_by_account(*, upto=None) -> dict:
+    """{account_id: (debit total, credit total)} for every account, in one query."""
+    qs = Entry.objects.all()
+    if upto:
+        qs = qs.filter(voucher__date__lte=upto)
+    return {row["account_id"]: (row["d"] or ZERO, row["c"] or ZERO)
+            for row in qs.values("account_id").annotate(d=Sum("debit"), c=Sum("credit"))}
+
+
 def account_balance(account, *, upto=None, party=None) -> Decimal:
     """Debit minus credit (positive = debit balance)."""
     qs = Entry.objects.filter(account=account)

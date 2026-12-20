@@ -2,6 +2,8 @@
 import json
 from decimal import Decimal
 
+from apps.notify.providers.registry import is_live
+
 from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
 from django.contrib.auth.mixins import PermissionRequiredMixin
@@ -255,7 +257,7 @@ def document_detail(request, pk):
         cancel_form=CancelForm(), advance=services.available_advance(doc.customer) if doc.is_open and doc.doc_type == T.INVOICE else ZERO,
         slug=SLUG_OF[doc.doc_type], party_balance=ledger.party_balance(doc.customer),
         print_templates=_template_choices(doc.doc_type),
-        stock_short=_stock_short(doc),
+        stock_short=_stock_short(doc), wa_ready=is_live("whatsapp"), email_ready=is_live("email"),
     ))
 
 
@@ -405,15 +407,20 @@ def document_pdf(request, pk):
 def document_share(request, pk):
     from .share import share
     doc = get_object_or_404(Document, pk=pk)
-    channels = [c for c in request.POST.getlist("channel") if c in ("whatsapp", "email", "sms")]
+    channels = [c for c in request.POST.getlist("channel") if c in ("whatsapp", "email", "sms")][:1]   # one way at a time
     mobile = request.POST.get("mobile", "").strip() or doc.contact_phone
     email = request.POST.get("email", "").strip() or doc.contact_email
     if not channels:
-        messages.error(request, "Choose WhatsApp and/or email.")
+        messages.error(request, "Choose WhatsApp or Email.")
+        return redirect("billing:doc", pk=pk)
+    from apps.notify.providers.registry import is_live, not_set_up
+    missing, ready = not_set_up(channels), [c for c in channels if is_live(c)]
+    if not ready:
+        messages.error(request, f"Not sent: {' and '.join(missing)} {'is' if len(missing) == 1 else 'are'} not set up on this system. Download the PDF and send it yourself.")
         return redirect("billing:doc", pk=pk)
     try:
-        share(doc, channels=channels, mobile=mobile, email=email, user=request.user)
-        messages.success(request, f"Sent by {', '.join(channels)}. See the Message log for delivery.")
+        share(doc, channels=ready, mobile=mobile, email=email, user=request.user)
+        messages.success(request, f"Sent by {', '.join(ready)}. See the Message log for delivery." + (f" Not sent by {', '.join(missing)}: not set up." if missing else ""))
     except (ValueError, pdf.PdfUnavailable) as error:
         messages.error(request, str(error))
     return redirect("billing:doc", pk=pk)
@@ -567,6 +574,10 @@ def books_settings(request):
                 return redirect("billing:books")
         else:
             raise Http404
-    accounts = [(a, ledger.account_balance(a)) for a in Account.objects.filter(is_deleted=False).order_by("code")]
+    totals = ledger.debit_credit_by_account()
+    accounts = []
+    for a in Account.objects.filter(is_deleted=False).order_by("code"):
+        debit, credit = totals.get(a.pk, (ZERO, ZERO))
+        accounts.append((a, debit - credit))
     return render(request, "billing/books.html", _ctx(request, page_title="Books and accounts", years=FinancialYear.objects.all(),
                                                        accounts=accounts, bank_form=bank_form))

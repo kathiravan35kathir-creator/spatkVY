@@ -168,6 +168,15 @@ def init_database(cfg):
         pwfile.unlink(missing_ok=True)
 
 
+def check_database_version():
+    """A newer SparkVy with a newer PostgreSQL cannot open an older database folder directly."""
+    have = PGDATA.joinpath("PG_VERSION").read_text().strip()
+    bundled = pg("pg_ctl", "--version").stdout.split()[-1].split(".")[0]
+    if have != bundled:
+        raise RuntimeError(f"Your data was made with database version {have}, but this SparkVy has version {bundled}. "
+                           f"Go back to the previous SparkVy version, or ask support to upgrade the data (a backup is in {BACKUPS}).")
+
+
 def start_database(port):
     if db_running():
         return
@@ -198,11 +207,12 @@ def ensure_roles(cfg, port):
     return False
 
 
-def daily_backup(cfg, port):
+def daily_backup(cfg, port, announce=True):
     target = BACKUPS / f"sparkvy-{date.today():%Y-%m-%d}.dump"
     if target.exists():
         return
-    status("starting", step="Backing up the database")
+    if announce:
+        status("starting", step="Backing up the database")
     env = {**os.environ, "PGPASSWORD": cfg["DB_PASSWORD"]}
     result = pg("pg_dump", "-h", "127.0.0.1", "-p", port, "-U", cfg["DB_USER"], "-Fc", "-f", target, cfg["DB_NAME"], check=False, env=env)
     if result.returncode != 0:
@@ -212,6 +222,31 @@ def daily_backup(cfg, port):
     for old in sorted(BACKUPS.glob("sparkvy-*.dump"))[:-KEEP_BACKUPS]:
         old.unlink(missing_ok=True)
     log(f"Backup written: {target.name}")
+
+
+def daily_loop(cfg, port):
+    """Keeps running while the server runs: today's backup and the daily jobs, checked every hour."""
+    import threading
+    from django.core.management import call_command
+    from django.db import connections
+
+    def run():
+        last_jobs = None
+        while True:
+            try:
+                daily_backup(cfg, port, announce=False)
+                if last_jobs != date.today():
+                    with open(LOGS / "daily.log", "a", encoding="utf-8") as out:
+                        out.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} ")
+                        call_command("daily_jobs", stdout=out)
+                    last_jobs = date.today()
+            except Exception as error:  # noqa: BLE001 - logged; the server keeps running
+                log(f"Daily jobs failed: {error!r}")
+            finally:
+                connections.close_all()
+            time.sleep(3600)
+
+    threading.Thread(target=run, name="sparkvy-daily", daemon=True).start()
 
 
 def start():
@@ -225,6 +260,7 @@ def start():
             raise RuntimeError(f"Port {port} is already used by another program. Close it, or change PORT in {ENV_FILE}.")
         if not PGDATA.joinpath("PG_VERSION").exists():
             init_database(cfg)
+        check_database_version()
         start_database(db_port)
         created = ensure_roles(cfg, db_port)
         if not created:
@@ -237,6 +273,8 @@ def start():
             call_command("migrate", interactive=False, verbosity=1, stdout=out, stderr=out)
         from django.core.wsgi import get_wsgi_application
         application = get_wsgi_application()
+        from apps.core.startup import check_secrets
+        check_secrets()
     except Exception as error:  # noqa: BLE001 - shown to the person by the launcher
         log(f"Start failed: {error!r}")
         status("failed", error=str(error))
@@ -245,6 +283,7 @@ def start():
     import waitress
     hosts = os.environ["SPARKVY_HOSTS"].split(",")
     urls = [f"http://{h}:{port}/" for h in hosts if h not in ("127.0.0.1", "localhost") and h.lower() == h]
+    daily_loop(cfg, db_port)
     status("ready", url=f"http://127.0.0.1:{port}/", lan_urls=urls)
     log(f"Serving on 0.0.0.0:{port}")
     waitress.serve(application, listen=f"0.0.0.0:{port}", threads=8, ident="SparkVy", _quiet=True)

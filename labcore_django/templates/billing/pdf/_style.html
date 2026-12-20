@@ -110,5 +110,136 @@ th, td { padding: 4px 6px; vertical-align: top; }
 .theme-stripe .box h3 { color: var(--accent); }
 .theme-stripe .lines thead th { background: transparent; color: var(--accent); border-bottom: 2px solid var(--accent); }
 .theme-stripe .sum tr.grand td { color: var(--accent); }
+/* ---- quote / thank-you line (every design; designs below restyle it) */
+.quote { margin: 14px auto 0; max-width: 80%; text-align: center; font-style: italic; color: var(--accent); font-size: 105%; }
+.quote::before { content: "\201C"; } .quote::after { content: "\201D"; }
+
+/* Royal: navy and gold, serif capitals, double rule. */
+.theme-royal { --gold: #b08d3c; }
+.theme-royal .head { border-bottom: 3px double var(--gold); padding-bottom: 10px; }
+.theme-royal .company h1 { font-variant: small-caps; letter-spacing: .06em; font-size: 175%; font-weight: 600; }
+.theme-royal .doc-title h2 { color: var(--gold); letter-spacing: .3em; font-weight: 400; font-size: 120%; }
+.theme-royal .header-note { border-left: 0; background: transparent; color: var(--gold); font-style: italic; text-align: center; }
+.theme-royal .box { border: 0; border-top: 1px solid var(--gold); border-radius: 0; padding: 6px 2px; }
+.theme-royal .box h3 { color: var(--gold); letter-spacing: .18em; }
+.theme-royal .lines thead th { background: var(--accent); color: #f5e9c8; border-bottom: 2px solid var(--gold); letter-spacing: .05em; }
+.theme-royal .lines td { border-bottom: 1px solid #ece4d0; }
+.theme-royal .sum tr.grand td { border-top: 3px double var(--gold); color: var(--accent); }
+.theme-royal .quote { color: var(--gold); font-size: 115%; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); padding: 6px 0; max-width: 60%; }
+
+/* Corporate: tinted header panel, title tab, rounded table. */
+.theme-corporate .head { background: color-mix(in srgb, var(--accent) 6%, #fff); border-radius: 10px; padding: 14px 0 14px 16px; overflow: hidden; }
+.theme-corporate .doc-title { background: var(--accent); color: #fff; padding: 10px 16px; border-radius: 10px 0 0 10px; align-self: center; }
+.theme-corporate .doc-title h2 { color: #fff; }
+.theme-corporate .copy { border-color: #fff; }
+.theme-corporate .box { border-color: color-mix(in srgb, var(--accent) 25%, #fff); border-radius: 8px; }
+.theme-corporate .box h3 { color: var(--accent); }
+.theme-corporate .lines { border-radius: 8px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--accent) 25%, #fff); }
+.theme-corporate .lines thead th { background: var(--accent); color: #fff; border: 0; }
+.theme-corporate .sum tr.grand td { background: color-mix(in srgb, var(--accent) 10%, #fff); color: var(--accent); border-top: 0; }
+.theme-corporate .quote { font-style: normal; font-weight: 600; letter-spacing: .02em; }
+
+/* Aurora: soft gradient header, white lettering, rounded cards. */
+.theme-aurora .head { background: linear-gradient(120deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #7dd3fc)); color: #fff; padding: 16px 18px; border-radius: 14px; }
+.theme-aurora .company h1, .theme-aurora .doc-title h2 { color: #fff; }
+.theme-aurora .head .small { color: rgba(255,255,255,.9); }
+.theme-aurora .header-note { background: rgba(255,255,255,.16); border-left-color: #fff; color: #fff; border-radius: 6px; }
+.theme-aurora .head img.logo { background: #fff; padding: 4px; border-radius: 8px; }
+.theme-aurora .copy { border-color: #fff; }
+.theme-aurora .box { border: 0; border-radius: 12px; background: color-mix(in srgb, var(--accent) 7%, #fff); padding: 8px 12px; }
+.theme-aurora .box h3 { color: var(--accent); }
+.theme-aurora .lines thead th { background: transparent; color: var(--accent); border-bottom: 2px solid color-mix(in srgb, var(--accent) 40%, #fff); }
+.theme-aurora .sum tr.grand td { background: linear-gradient(120deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #7dd3fc)); color: #fff; border: 0; }
+.theme-aurora .quote { background: color-mix(in srgb, var(--accent) 7%, #fff); border-radius: 999px; padding: 6px 16px; max-width: max-content; }
+
+/* Letterhead: centred heading with a matching band at the foot. */
+.theme-letterhead .band { height: 10px; background: var(--accent); margin: 0 0 12px; }
+.theme-letterhead .company h1 { font-size: 185%; letter-spacing: .02em; }
+.theme-letterhead .head { padding-bottom: 10px; border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, #fff); }
+.theme-letterhead .doc-title h2 { font-size: 115%; letter-spacing: .25em; margin-top: 8px; }
+.theme-letterhead .box { border: 0; border-left: 3px solid var(--accent); border-radius: 0; background: #fafaf9; }
+.theme-letterhead .lines thead th { background: #fafaf9; border-bottom: 2px solid var(--accent); }
+.theme-letterhead .footer-text { border-top: 6px solid var(--accent); padding-top: 6px; }
+.theme-letterhead .quote { font-size: 110%; }
+
+/* Ledger: warm paper, ruled lines, typewriter figures. */
+.theme-ledger { background: #fbf8f1; }
+.theme-ledger .num, .theme-ledger .sum td, .theme-ledger .doc-title div { font-family: "Consolas", "Courier New", monospace; }
+.theme-ledger .head { border-bottom: 2px solid var(--accent); padding-bottom: 8px; }
+.theme-ledger .company h1 { color: #27272a; letter-spacing: .03em; }
+.theme-ledger .doc-title h2 { font-family: "Consolas", "Courier New", monospace; letter-spacing: .12em; color: #27272a; }
+.theme-ledger .box { background: #fffdf7; border-color: #d6cfbf; border-radius: 0; }
+.theme-ledger .lines th, .theme-ledger .lines td { border-color: #d6cfbf !important; }
+.theme-ledger .lines thead th { background: #efe8d8; border-bottom: 2px solid var(--accent) !important; }
+.theme-ledger .lines tbody td { background-image: linear-gradient(#fffdf7, #fffdf7); }
+.theme-ledger .sum tr.grand td { border-top: 1px solid #27272a; border-bottom: 3px double #27272a; }
+.theme-ledger .quote { color: #57534e; font-family: Georgia, serif; }
+
+/* Spotlight: a bold colour block for the title and the amount due. */
+.theme-spotlight .head { align-items: stretch; }
+.theme-spotlight .doc-title { background: var(--accent); color: #fff; padding: 14px 18px; border-radius: 4px 18px 4px 18px; min-width: 38%; }
+.theme-spotlight .doc-title h2 { color: #fff; font-size: 180%; letter-spacing: .02em; text-transform: none; }
+.theme-spotlight .copy { border-color: #fff; }
+.theme-spotlight .company h1 { color: #18181b; font-size: 160%; }
+.theme-spotlight .box { border: 0; border-bottom: 2px solid var(--accent); border-radius: 0; }
+.theme-spotlight .box h3 { color: var(--accent); }
+.theme-spotlight .lines thead th { background: #18181b; color: #fff; border: 0; }
+.theme-spotlight .sum tr.grand td { background: var(--accent); color: #fff; border: 0; font-size: 135%; }
+.theme-spotlight .quote { color: #18181b; font-weight: 600; font-style: normal; }
+.theme-spotlight .quote::before, .theme-spotlight .quote::after { color: var(--accent); font-size: 140%; }
+
+/* Outline: thin rounded outlines, nothing filled. */
+.theme-outline .head { border: 1px solid var(--accent); border-radius: 12px; padding: 12px 14px; }
+.theme-outline .box { border-color: var(--accent); border-radius: 12px; padding: 8px 12px; }
+.theme-outline .box h3 { color: var(--accent); }
+.theme-outline .lines { border: 1px solid var(--accent); border-collapse: separate; border-spacing: 0; border-radius: 12px; overflow: hidden; }
+.theme-outline .lines thead th { background: transparent; color: var(--accent); border-bottom: 1px solid var(--accent); }
+.theme-outline .lines tbody tr:last-child td { border-bottom: 0; }
+.theme-outline .sum tr.grand td { border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); }
+.theme-outline .header-note { background: transparent; border: 1px dashed var(--accent); border-radius: 8px; }
+.theme-outline .quote { border: 1px solid var(--accent); border-radius: 999px; padding: 5px 16px; max-width: max-content; font-style: normal; }
+
+/* Nordic: calm grey blocks, tracked labels, large light total. */
+.theme-nordic { color: #334155; }
+.theme-nordic .company h1 { color: #0f172a; font-weight: 600; letter-spacing: -.01em; }
+.theme-nordic .doc-title h2 { color: #94a3b8; font-weight: 300; font-size: 200%; letter-spacing: .02em; text-transform: none; }
+.theme-nordic .box { border: 0; background: #f1f5f9; border-radius: 6px; padding: 10px 12px; }
+.theme-nordic .box h3, .theme-nordic .lines thead th { font-size: 68%; letter-spacing: .16em; text-transform: uppercase; color: #64748b; }
+.theme-nordic .lines thead th { background: transparent; border-bottom: 1px solid #cbd5e1; font-weight: 600; }
+.theme-nordic .lines td { border-bottom-color: #f1f5f9; }
+.theme-nordic .sum tr.grand td { border-top: 0; background: #f1f5f9; font-size: 160%; font-weight: 300; color: #0f172a; }
+.theme-nordic .header-note { background: #f1f5f9; border-left-color: #94a3b8; }
+.theme-nordic .quote { color: #64748b; font-style: normal; letter-spacing: .04em; }
+
+/* Heritage: ornamental page border, serif, certificate feel. */
+.theme-heritage::before { content: ""; position: fixed; inset: -6mm; border: 3px double var(--accent); outline: 1px solid color-mix(in srgb, var(--accent) 45%, #fff); outline-offset: -7px; pointer-events: none; }
+.theme-heritage .company h1 { font-size: 185%; font-weight: 400; letter-spacing: .04em; }
+.theme-heritage .doc-title h2 { font-style: italic; text-transform: none; letter-spacing: .02em; font-weight: 400; font-size: 160%; }
+.theme-heritage .head { padding-bottom: 8px; border-bottom: 1px solid var(--accent); }
+.theme-heritage .head::after { content: "\2756"; display: block; color: var(--accent); margin-top: 4px; }
+.theme-heritage .box { border: 0; text-align: center; }
+.theme-heritage .box h3 { color: var(--accent); font-style: italic; text-transform: none; letter-spacing: .02em; font-size: 95%; }
+.theme-heritage .lines thead th { background: transparent; border-top: 1px solid var(--accent); border-bottom: 1px solid var(--accent); font-style: italic; font-weight: 400; }
+.theme-heritage .sum tr.grand td { border-top: 1px solid var(--accent); border-bottom: 1px solid var(--accent); }
+.theme-heritage .quote { font-size: 118%; }
+.theme-heritage .quote::before, .theme-heritage .quote::after { content: " \2767 "; font-style: normal; }
+
+/* Laboratory: graph-paper header, precise figures. */
+.theme-laboratory .head { padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--accent) 30%, #fff); border-radius: 8px;
+  background-color: #fff;
+  background-image: linear-gradient(color-mix(in srgb, var(--accent) 9%, transparent) 1px, transparent 1px),
+                    linear-gradient(90deg, color-mix(in srgb, var(--accent) 9%, transparent) 1px, transparent 1px);
+  background-size: 12px 12px; }
+.theme-laboratory .company h1 { color: #0f172a; }
+.theme-laboratory .doc-title h2 { font-family: "Consolas", "Courier New", monospace; letter-spacing: .08em; }
+.theme-laboratory .num, .theme-laboratory .doc-title div { font-family: "Consolas", "Courier New", monospace; }
+.theme-laboratory .box { border-color: color-mix(in srgb, var(--accent) 30%, #fff); border-radius: 8px; }
+.theme-laboratory .box h3 { color: var(--accent); }
+.theme-laboratory .box h3::before { content: "\25B8 "; }
+.theme-laboratory .lines thead th { background: color-mix(in srgb, var(--accent) 12%, #fff); color: #0f172a; border-bottom: 2px solid var(--accent); }
+.theme-laboratory .sum tr.grand td { border-top: 2px solid var(--accent); color: var(--accent); }
+.theme-laboratory .quote { font-family: "Consolas", "Courier New", monospace; font-style: normal; font-size: 95%; letter-spacing: .03em; }
+.theme-laboratory .quote::before { content: "// "; } .theme-laboratory .quote::after { content: ""; }
+
 /* On screen (previews, print view) show the page margins that paper gets from @page. */
-@media screen { body { padding: 32px 36px; } }
+@media screen { body { padding: 32px 36px; } .theme-heritage::before { inset: 12px; } }

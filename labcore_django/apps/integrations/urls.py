@@ -5,6 +5,7 @@ from . import views
 app_name = "integrations"
 urlpatterns = [
     path("", views.index, name="index"),
+    path("test-email/", views.test_email, name="test_email"),
     path("doc/<uuid:pk>/payment-link/", views.link_create, name="link_create"),
     path("link/<uuid:pk>/cancel/", views.link_cancel, name="link_cancel"),
     path("test-pay/<str:ref>/", views.test_pay, name="test_pay"),

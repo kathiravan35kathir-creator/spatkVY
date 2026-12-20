@@ -3,8 +3,8 @@ SparkVy - lab management (samples, tests, reports, billing)
 
 INSTALL
   1. Right-click the SparkVy zip and choose "Extract All...".
-     Extract it to a folder of its own, for example C:\SparkVy or Documents\SparkVy.
-     Do not put it in "Program Files", and do not run it from inside the zip.
+     Extract it to a folder of its own, for example C:\SparkVy.
+     Not in "Program Files", not in OneDrive/Dropbox/Google Drive, and not inside the zip.
   2. Open the extracted SparkVy folder and double-click SparkVy.exe.
 
   The first time, Windows may show:
@@ -41,13 +41,16 @@ YOUR DATA AND BACKUPS
     data\private_media   uploaded files and reports
     data\backups         a database backup made automatically once a day (last 14 kept)
     data\.env            this PC's private keys - never share this file
-  Copy the whole "data" folder to a USB drive or cloud drive regularly.
+  Copy the "data\backups" folder to a USB drive or cloud drive regularly
+  (copy the backups, never sync the live data folder itself).
 
 UPDATING TO A NEW VERSION
   1. Right-click the SparkVy icon > Stop SparkVy.
-  2. Extract the new zip over the same SparkVy folder (choose "Replace" when asked).
-     The new zip has no "data" folder, so your data is kept.
-  3. Start SparkVy.exe. It updates the database by itself.
+  2. In the SparkVy folder, delete the "app" and "runtime" folders and SparkVy.exe.
+     KEEP the "data" folder - it is your database and backups.
+  3. Extract the new zip into the same place (the new zip has no "data" folder,
+     so your data is untouched).
+  4. Start SparkVy.exe. It updates the database by itself.
 
 MOVING TO ANOTHER PC
   Stop SparkVy, then copy the whole SparkVy folder (including "data") to the new PC.

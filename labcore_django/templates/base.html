@@ -1,9 +1,10 @@
 {% load static %}
 <!doctype html>
-<html lang="en" data-text-size="{{ text_size|default:'normal' }}">
+<html lang="en" data-text-size="{{ text_size|default:'normal' }}" data-theme="{{ theme|default:'light' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="{% if theme == 'dark' %}dark{% elif theme == 'system' %}light dark{% else %}light{% endif %}">
   <meta name="description" content="Sparkvy laboratory workspace"><meta name="robots" content="noindex">
   <link rel="icon" type="image/svg+xml" href="{% static 'img/sparkvy-mark.svg' %}">
   <title>{% block title %}{{ page_title|default:"Dashboard" }}{% endblock %} · {{ app_name }}</title>
@@ -19,6 +20,8 @@
   <link rel="stylesheet" href="{% static 'css/pipeline.css' %}">
   <link rel="stylesheet" href="{% static 'css/portals.css' %}">
   <link rel="stylesheet" href="{% static 'css/brand.css' %}">
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+  <link rel="stylesheet" href="{% static 'css/theme-dark.css' %}">
   {% block extra_head %}{% endblock %}
   <script src="{% static 'js/app.js' %}" defer></script>
   {% block extra_js %}{% endblock %}

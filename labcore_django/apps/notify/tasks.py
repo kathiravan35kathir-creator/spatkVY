@@ -12,6 +12,20 @@ logger = logging.getLogger("svy.notify")
 MAX_ATTEMPTS = 3
 
 
+def _attachments(log):
+    """The stored PDF a message refers to (only ever one of this customer's own files)."""
+    file_id = (log.context or {}).get("attachment_id")
+    if not file_id:
+        return []
+    from apps.files.models import StoredFile
+    from apps.files.services import storage
+    stored = StoredFile.objects.filter(pk=file_id, customer=log.customer).first()
+    if stored is None:
+        return []
+    with storage().open(stored.storage_key, "rb") as handle:
+        return [(stored.original_name, handle.read(), stored.content_type or "application/pdf")]
+
+
 @shared_task(bind=True, max_retries=MAX_ATTEMPTS - 1, default_retry_delay=60)
 def deliver(self, log_id: str):
     log = MessageLog.objects.filter(pk=log_id).first()
@@ -27,7 +41,8 @@ def deliver(self, log_id: str):
         result = provider.send(log.to_address, rendered["sms_template_id"], rendered["sms_text"], log.context)
     else:
         provider = registry.email()
-        result = provider.send(EmailMessageData(log.to_address, rendered["email_subject"], rendered["email_html"], rendered["email_text"]))
+        result = provider.send(EmailMessageData(log.to_address, rendered["email_subject"], rendered["email_html"], rendered["email_text"],
+                                                attachments=_attachments(log)))
     log.provider = provider.name
     log.attempts += 1
     if result.ok:

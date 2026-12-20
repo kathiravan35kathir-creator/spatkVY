@@ -50,5 +50,6 @@ def share(doc: Document, *, channels, mobile="", email="", user=None) -> Share:
     notify.send("document_share", mobile=mobile, email=email, customer=doc.customer, related=doc, channels=channels, context={
         "name": doc.contact_name or doc.party_name, "doc_title": doc.title, "number": doc.number,
         "amount": f"{doc.total:,.2f}", "url": link_url(raw), "expires": timezone.localtime(record.expires_at).strftime("%d %b %Y"),
+        "attachment_id": str(stored.pk),   # email also carries the PDF itself, so it opens without the portal link
     })
     return record
